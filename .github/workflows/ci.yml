@@ -3,7 +3,7 @@
 #
 # Three jobs because mistah is multiplatform: build tags mean
 # system_windows.go, cleaner_linux.go, etc. are invisible to a macOS
-# compiler entirely (`go build`/`go vet` on macos-14 never even parses
+# compiler entirely (`go build`/`go vet` on macos-latest never even parses
 # them). The windows/linux jobs are the only things that actually
 # exercise that code — a macOS-only CI would let a platform-specific
 # compile error ship unnoticed until someone runs it on a real machine.
@@ -17,7 +17,7 @@ on:
 
 jobs:
   test-macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 

@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14    # Apple silicon runner; cross-compiles to amd64 too
+    runs-on: macos-latest    # Apple silicon runner; cross-compiles to amd64 too
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
