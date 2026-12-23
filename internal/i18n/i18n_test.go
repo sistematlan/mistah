@@ -6,9 +6,20 @@ import (
 	"testing"
 )
 
-// resetState clears the cached language so tests can re-detect from env.
+// resetState clears the cached language and isolates tests from the host OS locale.
 func resetState(t *testing.T) {
 	t.Helper()
+	prevDetector := osLocaleDetector
+	osLocaleDetector = func() string { return "" }
+	t.Cleanup(func() {
+		osLocaleDetector = prevDetector
+	})
+
+	for _, env := range []string{"LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"} {
+		t.Setenv(env, "")
+		os.Unsetenv(env)
+	}
+
 	mu.Lock()
 	current = ""
 	resolved = false
@@ -17,7 +28,6 @@ func resetState(t *testing.T) {
 
 func TestDetect_Spanish(t *testing.T) {
 	resetState(t)
-	t.Setenv("LC_ALL", "")
 	t.Setenv("LANG", "es_MX.UTF-8")
 	if got := Current(); got != LangES {
 		t.Errorf("Current() = %q; want %q", got, LangES)
@@ -26,7 +36,6 @@ func TestDetect_Spanish(t *testing.T) {
 
 func TestDetect_English(t *testing.T) {
 	resetState(t)
-	t.Setenv("LC_ALL", "")
 	t.Setenv("LANG", "en_US.UTF-8")
 	if got := Current(); got != LangEN {
 		t.Errorf("Current() = %q; want %q", got, LangEN)
@@ -35,12 +44,20 @@ func TestDetect_English(t *testing.T) {
 
 func TestDetect_FallsBackToEnglish(t *testing.T) {
 	resetState(t)
-	t.Setenv("LC_ALL", "")
-	t.Setenv("LANG", "")
-	os.Unsetenv("LC_ALL")
-	os.Unsetenv("LANG")
 	if got := Current(); got != LangEN {
 		t.Errorf("Current() = %q; want fallback to %q", got, LangEN)
+	}
+}
+
+func TestDetect_UsesOSLocaleWhenLangIsCUTF8(t *testing.T) {
+	resetState(t)
+	// Real macOS / IDE terminal scenario: LANG="C.UTF-8" while macOS UI is Spanish
+	t.Setenv("LANG", "C.UTF-8")
+	t.Setenv("LC_MESSAGES", "C.UTF-8")
+	osLocaleDetector = func() string { return "es-MX" }
+
+	if got := Current(); got != LangES {
+		t.Fatalf("expected C.UTF-8 to fall through to OS locale es-MX -> LangES, got %q", got)
 	}
 }
 
@@ -63,7 +80,6 @@ func TestT_ReturnsTranslation(t *testing.T) {
 }
 
 func TestT_FallsBackToEnglish(t *testing.T) {
-	// Inject a key that exists in english only by adding it temporarily.
 	english["test.only.english"] = "english only"
 	defer delete(english, "test.only.english")
 
@@ -93,8 +109,6 @@ func TestT_FormatsArguments(t *testing.T) {
 	}
 }
 
-// TestCatalogParity ensures every English key has a Spanish translation.
-// Missing entries are visible immediately when this test fails.
 func TestCatalogParity(t *testing.T) {
 	missing := []string{}
 	for k := range english {
@@ -108,8 +122,6 @@ func TestCatalogParity(t *testing.T) {
 	}
 }
 
-// TestNoExtraSpanishKeys ensures Spanish doesn't drift with strings that
-// English doesn't know about (would be unreachable on en_US users).
 func TestNoExtraSpanishKeys(t *testing.T) {
 	extra := []string{}
 	for k := range spanish {

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/item"
 )
 
@@ -109,7 +110,7 @@ func resolveDevAdvanced(it item.Item) (Remover, bool) {
 type TrashContentsRemover struct{}
 
 func (TrashContentsRemover) Describe(it item.Item) string {
-	return fmt.Sprintf("vaciar Trash (%s)", it.Path)
+	return i18n.T("cleaner.describe.trash", it.Path)
 }
 
 func (TrashContentsRemover) Remove(it item.Item) error {

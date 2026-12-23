@@ -10,6 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/item"
 )
 
@@ -98,7 +99,7 @@ func resolveDevAdvanced(it item.Item) (Remover, bool) {
 type RecycleBinRemover struct{}
 
 func (RecycleBinRemover) Describe(it item.Item) string {
-	return "SHEmptyRecycleBinW (vaciar papelera de reciclaje en todas las unidades)"
+	return i18n.T("cleaner.describe.recycle-bin")
 }
 
 func (RecycleBinRemover) Remove(it item.Item) error {
@@ -113,9 +114,9 @@ func (RecycleBinRemover) Remove(it item.Item) error {
 func (RecycleBinRemover) Preview(it item.Item) string {
 	size, count, err := shQueryRecycleBinInfo("")
 	if err != nil {
-		return fmt.Sprintf("(no se pudo consultar la papelera: %v)", err)
+		return i18n.T("cleaner.preview.recycle-err", err)
 	}
-	return fmt.Sprintf("Papelera de reciclaje: %d elementos, %d bytes", count, size)
+	return i18n.T("cleaner.preview.recycle-info", count, size)
 }
 
 // shell32 and its procedures are declared here (not shared with

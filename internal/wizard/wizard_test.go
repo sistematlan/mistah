@@ -1,6 +1,8 @@
 package wizard
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/sistematlan/mistah/internal/item"
@@ -188,5 +190,19 @@ func TestDedupe_RemovesDuplicatePaths(t *testing.T) {
 	out := dedupe(in)
 	if len(out) != 4 {
 		t.Fatalf("expected 4 items after dedupe, got %d: %v", len(out), names(out))
+	}
+}
+
+func TestWriteCoffeeHintIfEarned(t *testing.T) {
+	var small bytes.Buffer
+	WriteCoffeeHintIfEarned(&small, 500*1024*1024) // 500 MiB -> silent
+	if small.Len() != 0 {
+		t.Errorf("expected no coffee hint below 1 GiB, got %q", small.String())
+	}
+
+	var large bytes.Buffer
+	WriteCoffeeHintIfEarned(&large, CoffeeHintThresholdBytes) // 1 GiB -> discreet link
+	if !strings.Contains(large.String(), "buymeacoffee.com/sistematlan") {
+		t.Errorf("expected coffee link at >= 1 GiB, got %q", large.String())
 	}
 }

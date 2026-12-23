@@ -519,7 +519,7 @@
     <a href="/en/" class="brand"><span class="mark">m</span>istah</a>
     <div class="nav-links">
       <a href="#how">how</a>
-      <a href="#devs">devs</a>
+      <a href="#what">what it cleans</a>
       <a href="#compare">vs cleanmymac</a>
       <a href="#install">install</a>
       <a href="/" class="lang-switch" hreflang="es" title="Ver en Español">ES</a>
@@ -530,21 +530,20 @@
 
 <header class="hero">
   <div class="hero-text">
-    <span class="patch">v0.6.2 · macOS + Windows + Linux · MIT open-source · zero telemetry</span>
-    <div class="hero-kicker">The open-source CleanMyMac alternative for your terminal</div>
+    <span class="patch">v0.7.0 · macOS + Windows + Linux · free · zero telemetry</span>
+    <div class="hero-kicker">The free, open-source CleanMyMac alternative — no subscriptions</div>
     <h1>
       Your disk<br/>is dirty.<br/>
       <span class="stripe">mistah</span> sweeps it.
     </h1>
     <p class="lede">
-      Reclaim 5 to 50+ GB of hidden bloat accumulated by your OS and developer tools —
-      <strong>Docker, npm, Xcode DerivedData, Homebrew, and JetBrains</strong> caches,
-      Time Machine local snapshots, old iPhone backups, and app caches.
-      <strong>Zero telemetry.</strong> Auditable Go code. Free forever.
+      Reclaim 5 to 50+ GB your computer quietly piles up over time —
+      <strong>Trash, Spotify, Chrome &amp; WhatsApp caches, old iPhone backups, forgotten Downloads, and hidden "System Data"</strong>.
+      Keeps you signed in everywhere. <strong>Zero telemetry.</strong> Free forever.
     </p>
     <div class="ctas">
-      <a href="#install" class="btn btn-primary">INSTALL ↓</a>
-      <a href="https://github.com/sistematlan/mistah" class="btn btn-ghost">VIEW SOURCE →</a>
+      <a href="#install" class="btn btn-primary">INSTALL FREE ↓</a>
+      <a href="#how" class="btn btn-ghost">SEE HOW IT WORKS →</a>
     </div>
     <div class="hero-install">
       <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
@@ -554,42 +553,101 @@
 
   <div class="broom-stage" aria-hidden="true">
     <span class="corner-label">live</span>
-    <span class="corner-label right">[sweeping...]</span>
+    <span class="corner-label right" id="sweep-status">[sweeping...]</span>
     <svg id="broom-svg" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="stage-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="12" cy="12" r="1.15" fill="#0d2a1d" opacity="0.13"/>
+        </pattern>
+      </defs>
+      <rect width="480" height="480" fill="url(#stage-dots)"/>
+
+      <ellipse id="broom-shadow" cx="382" cy="396" rx="48" ry="6" fill="#0d2a1d" opacity="0.18"/>
+      <line x1="52" y1="392" x2="428" y2="392" stroke="#0d2a1d" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="66" y1="400" x2="414" y2="400" stroke="#0d2a1d" stroke-width="2" stroke-dasharray="5 7" opacity="0.35"/>
+
       <g id="trash-pile">
-        <rect class="trash" x="120" y="360" width="14" height="14" fill="#ff6b35" transform="rotate(15 127 367)"/>
-        <rect class="trash" x="148" y="368" width="10" height="10" fill="#4dd99a" transform="rotate(-12 153 373)"/>
-        <rect class="trash" x="170" y="358" width="16" height="16" fill="#0d2a1d" transform="rotate(8 178 366)"/>
-        <rect class="trash" x="200" y="370" width="11" height="11" fill="#ff6b35" transform="rotate(-20 205 375)"/>
-        <rect class="trash" x="225" y="362" width="13" height="13" fill="#ffd23f" transform="rotate(15 231 368)"/>
-        <rect class="trash" x="252" y="370" width="9" height="9" fill="#0d2a1d" transform="rotate(-8 256 374)"/>
-        <rect class="trash" x="275" y="364" width="12" height="12" fill="#4dd99a" transform="rotate(20 281 370)"/>
-        <rect class="trash" x="305" y="368" width="14" height="14" fill="#ff6b35" transform="rotate(-15 312 375)"/>
-        <rect class="trash" x="335" y="360" width="10" height="10" fill="#ffd23f" transform="rotate(10 340 365)"/>
-        <rect class="trash" x="358" y="370" width="11" height="11" fill="#0d2a1d" transform="rotate(-22 363 375)"/>
+        <g class="trash" data-x="346" data-y="380" data-rot="0" data-gb="1.2" transform="translate(346 380)">
+          <rect x="-8" y="-6" width="12" height="12" rx="2" fill="#ff6b35" stroke="#0d2a1d" stroke-width="2.2" transform="rotate(16)"/>
+          <rect x="8" y="-2" width="8" height="8" rx="1.5" fill="#ffd23f" stroke="#0d2a1d" stroke-width="2" transform="rotate(-18)"/>
+        </g>
+
+        <g class="trash" data-x="310" data-y="376" data-rot="-7" data-gb="3.4" transform="translate(310 376) rotate(-7)">
+          <rect x="-20" y="-12" width="40" height="24" rx="3" fill="#ffd23f" stroke="#0d2a1d" stroke-width="2.6"/>
+          <rect x="-20" y="-12" width="40" height="7" rx="2" fill="#0d2a1d"/>
+          <circle cx="-14" cy="-8.5" r="1.5" fill="#ff6b35"/>
+          <circle cx="-9.5" cy="-8.5" r="1.5" fill="#4dd99a"/>
+          <text x="0" y="6" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0d2a1d">CACHE</text>
+        </g>
+
+        <g class="trash" data-x="268" data-y="379" data-rot="9" data-gb="1.8" transform="translate(268 379) rotate(9)">
+          <rect x="-15" y="-10" width="30" height="20" rx="2.5" fill="#f4ead0" stroke="#0d2a1d" stroke-width="2.6"/>
+          <polyline points="-14,-9 0,2 14,-9" fill="none" stroke="#0d2a1d" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="10" cy="-6" r="3.2" fill="#ff6b35"/>
+        </g>
+
+        <g class="trash" data-x="228" data-y="374" data-rot="-11" data-gb="4.1" transform="translate(228 374) rotate(-11)">
+          <rect x="-14" y="-15" width="28" height="30" rx="3" fill="#f4ead0" stroke="#0d2a1d" stroke-width="2.6"/>
+          <rect x="-10" y="-11" width="20" height="16" rx="1.5" fill="#4dd99a" stroke="#0d2a1d" stroke-width="2"/>
+          <circle cx="4" cy="-6" r="2.5" fill="#ffd23f"/>
+          <polygon points="-9,4 -2,-3 4,4" fill="#0d2a1d"/>
+        </g>
+
+        <g class="trash" data-x="188" data-y="377" data-rot="6" data-gb="2.6" transform="translate(188 377) rotate(6)">
+          <rect x="-15" y="-12" width="30" height="24" rx="3" fill="#ff6b35" stroke="#0d2a1d" stroke-width="2.6"/>
+          <line x1="-3" y1="-12" x2="-3" y2="12" stroke="#0d2a1d" stroke-width="2.2"/>
+          <line x1="3" y1="-12" x2="3" y2="12" stroke="#0d2a1d" stroke-width="2.2"/>
+          <line x1="0" y1="-9" x2="0" y2="10" stroke="#ffd23f" stroke-width="3" stroke-dasharray="2.5 2.5"/>
+        </g>
+
+        <g class="trash" data-x="148" data-y="373" data-rot="-8" data-gb="5.2" transform="translate(148 373) rotate(-8)">
+          <rect x="-11" y="-16" width="22" height="32" rx="4" fill="#0d2a1d"/>
+          <rect x="-8" y="-11" width="16" height="21" rx="1.5" fill="#4dd99a"/>
+          <circle cx="0" cy="13" r="1.6" fill="#f4ead0"/>
+          <path d="M -3,-1 L 0,-5 L 3,-1 M 0,-5 L 0,4" fill="none" stroke="#0d2a1d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <g class="trash" data-x="110" data-y="377" data-rot="14" data-gb="3.0" transform="translate(110 377) rotate(14)">
+          <circle cx="0" cy="0" r="12.5" fill="#f4ead0" stroke="#0d2a1d" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="4.2" fill="#ff6b35" stroke="#0d2a1d" stroke-width="2"/>
+          <rect x="-19" y="5" width="7" height="7" rx="1.5" fill="#4dd99a" stroke="#0d2a1d" stroke-width="1.8"/>
+        </g>
       </g>
-      <line x1="80" y1="385" x2="400" y2="385" stroke="#0d2a1d" stroke-width="3"/>
-      <line x1="80" y1="385" x2="400" y2="385" stroke="#0d2a1d" stroke-width="2" stroke-dasharray="4 6" opacity="0.4" transform="translate(0 6)"/>
+
       <g id="dust-container"></g>
+
       <g id="broom">
         <g id="broom-inner">
-          <rect x="-6" y="0" width="12" height="244" fill="#0d2a1d"/>
-          <rect x="-2" y="20" width="4" height="200" fill="#ff6b35"/>
-          <g id="bristles" transform="translate(0 240)">
-            <rect x="-36" y="0" width="72" height="16" fill="#0d2a1d"/>
-            <rect x="-34" y="9" width="68" height="3" fill="#4dd99a"/>
-            <g class="bristle-strand">
-              <line x1="-32" y1="16" x2="-36" y2="62" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-              <line x1="-25" y1="16" x2="-27" y2="64" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-              <line x1="-18" y1="16" x2="-19" y2="66" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
-              <line x1="-11" y1="16" x2="-11" y2="67" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-              <line x1="-4" y1="16" x2="-3" y2="68" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
-              <line x1="3" y1="16" x2="4" y2="68" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-              <line x1="10" y1="16" x2="12" y2="67" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
-              <line x1="17" y1="16" x2="20" y2="66" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-              <line x1="24" y1="16" x2="28" y2="64" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
-              <line x1="31" y1="16" x2="36" y2="62" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-            </g>
+          <rect x="-8" y="0" width="16" height="202" rx="8" fill="#0d2a1d"/>
+          <rect x="-4.5" y="5" width="9" height="192" rx="4.5" fill="#ff6b35"/>
+          <line x1="-1.5" y1="26" x2="-1.5" y2="184" stroke="#ffd23f" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="0" cy="13" r="3.2" fill="#ede0bd" stroke="#0d2a1d" stroke-width="2.2"/>
+
+          <rect x="-11" y="190" width="22" height="9" rx="3" fill="#0d2a1d"/>
+          <rect x="-8" y="193" width="16" height="3" rx="1.5" fill="#4dd99a"/>
+
+          <path d="M -9,198 L 9,198 C 13,211 25,219 34,231 L -34,231 C -25,219 -13,211 -9,198 Z"
+                fill="#ffd23f" stroke="#0d2a1d" stroke-width="3.5" stroke-linejoin="round"/>
+          <line x1="-5" y1="203" x2="-19" y2="228" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="0" y1="203" x2="0" y2="228" stroke="#ff6b35" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="5" y1="203" x2="19" y2="228" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
+
+          <rect x="-38" y="228" width="76" height="20" rx="5" fill="#0d2a1d"/>
+          <rect x="-33" y="231.5" width="66" height="3" rx="1.5" fill="#4dd99a"/>
+          <rect x="-33" y="241.5" width="66" height="3" rx="1.5" fill="#ff6b35"/>
+          <polyline points="-28,234 -21,242 -14,234 -7,242 0,234 7,242 14,234 21,242 28,234"
+                    fill="none" stroke="#ffd23f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+
+          <g id="bristle-skirt">
+            <path id="skirt-back" fill="#ff6b35" stroke="#0d2a1d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path id="skirt-front" fill="#ffd23f" stroke="#0d2a1d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path class="straw-rib" data-t="-0.72" fill="none" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="-0.48" fill="none" stroke="#ff6b35" stroke-width="2.4" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="-0.24" fill="none" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="0"     fill="none" stroke="#ff6b35" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="0.24"  fill="none" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="0.48"  fill="none" stroke="#ff6b35" stroke-width="2.4" stroke-linecap="round"/>
+            <path class="straw-rib" data-t="0.72"  fill="none" stroke="#0d2a1d" stroke-width="2.2" stroke-linecap="round"/>
           </g>
         </g>
       </g>
@@ -615,34 +673,34 @@
 </div>
 
 <section id="how">
-  <div class="section-eyebrow">how does it work?</div>
+  <div class="section-eyebrow">friendly even if you never use the terminal</div>
   <h2>Three levels. <span class="underline">One decision.</span></h2>
   <div class="levels">
     <div class="level">
       <span class="badge">01 · LIGHT</span>
       <h3>Light</h3>
       <div class="size">~5 GB</div>
-      <p>Everyday junk: app caches (Spotify, Slack, Discord, Zoom, Figma, browsers), Trash/Recycle Bin, thumbnails, macOS Mail attachments, and safe package-manager caches.</p>
+      <p>Safe weekly tidy-up: everyday app caches (Spotify, Chrome, Safari, WhatsApp, Slack, Zoom), Trash / Recycle Bin, thumbnails, and repeated Mail attachments.</p>
     </div>
     <div class="level">
       <span class="badge">02 · STANDARD</span>
       <h3>Standard</h3>
       <div class="size">~20 GB</div>
-      <p>Everything above + macOS Time Machine local snapshots ("System Data"), system logs, and crash reports. For developers: Docker/OrbStack build caches, Xcode DerivedData, and old JetBrains versions.</p>
+      <p>Everything above + that mysterious <strong>"System Data"</strong> eating your disk (hidden Time Machine local snapshots and old logs). Also cleans Xcode or Docker if you code.</p>
     </div>
     <div class="level">
       <span class="badge">03 · DEEP</span>
       <h3>Deep</h3>
       <div class="size">~50 GB</div>
-      <p>Everything + old iPhone/iPad backups, orphaned app data, extracted installers (<code>.dmg</code>/<code>.pkg</code>/<code>.sql</code>), and large forgotten files in Downloads — prompting item by item.</p>
+      <p>Everything + old iPhone/iPad backups, leftover files from uninstalled apps, and forgotten installers or videos in Downloads — <strong>asking you item by item</strong>.</p>
     </div>
   </div>
 </section>
 
 <div class="section-bg-jungle">
   <div class="inner">
-    <div class="section-eyebrow">in action</div>
-    <h2><span class="gold">One command</span> + the wizard.</h2>
+    <div class="section-eyebrow">this is how simple it feels</div>
+    <h2>Type <span class="gold">mistah</span> and pick a number.</h2>
     <div class="terminal">
       <div class="terminal-bar">
         <span class="dot dot-r"></span>
@@ -653,17 +711,17 @@
       <div class="terminal-body">
         <div><span class="prompt">$</span> <span class="cmd">mistah</span></div>
         <br/>
-        <div class="dim">  mistah v0.6.2</div>
+        <div class="dim">  mistah v0.7.0</div>
         <div class="dim">  ─────────────</div>
-        <div class="dim">  Clean your machine, the open-source way.</div>
+        <div class="dim">  Clean up your computer, the open-source way.</div>
         <br/>
         <div class="dim"><span class="highlight">⠋</span> Scanning your disk...</div>
-        <div>Choose a cleanup depth:</div>
+        <div>What kind of cleanup would you like?</div>
         <br/>
-        <div>  1) <span class="cmd">Light</span>      <span class="highlight">5.1 GB</span>  — app caches, npm/uv/brew, Trash</div>
-        <div>  2) <span class="cmd">Standard</span>   <span class="highlight">21.3 GB</span> — + Time Machine snapshots, Docker, Xcode</div>
-        <div>  3) <span class="cmd">Deep</span>       <span class="highlight">48.7 GB</span> — + iPhone backups, Downloads, orphans</div>
-        <div>  4) Cancel</div>
+        <div>  1) <span class="cmd">Light</span>      <span class="highlight">5.1 GB</span>  — app caches, browsers, Trash</div>
+        <div>  2) <span class="cmd">Standard</span>   <span class="highlight">21.3 GB</span> — + hidden System Data snapshots &amp; old logs</div>
+        <div>  3) <span class="cmd">Deep</span>       <span class="highlight">48.7 GB</span> — + iPhone backups, Downloads &amp; leftover apps</div>
+        <div>  4) Cancel — don't delete anything</div>
         <br/>
         <div><span class="prompt">Choice [1-4]:</span> <span class="cmd">2</span></div>
         <br/>
@@ -671,9 +729,9 @@
         <div><span class="prompt">Proceed? [y/N]</span> <span class="cmd">y</span></div>
         <br/>
         <div class="dim">emptying trash ... ok</div>
-        <div class="dim">clearing npm, pnpm, and uv caches ... ok</div>
-        <div class="dim">releasing Time Machine local snapshots ... ok</div>
-        <div class="dim">pruning Docker build layers (volumes untouched) ... ok</div>
+        <div class="dim">clearing Spotify, Chrome &amp; WhatsApp caches (logins preserved) ... ok</div>
+        <div class="dim">releasing Time Machine local snapshots ("System Data") ... ok</div>
+        <div class="dim">removing old crash reports ... ok</div>
         <br/>
         <div>Summary: <span class="highlight">27 removed</span>, 0 failed</div>
         <div>Space reclaimed: <span class="highlight">21.3 GB</span></div>
@@ -682,21 +740,21 @@
   </div>
 </div>
 
-<section id="devs">
-  <div class="section-eyebrow">built for developers &amp; power users</div>
-  <h2>What's eating your <span class="gold">"System Data"</span>?</h2>
+<section id="what">
+  <div class="section-eyebrow">built for everyone (and developers too)</div>
+  <h2>Where did <span class="gold">your storage</span> go?</h2>
   <div class="cache-grid">
     <div class="cache-box">
-      <h3>📦 Package Managers &amp; Toolchains</h3>
-      <p>Downloaded package caches across <span class="mono-inline">npm</span>, <span class="mono-inline">pnpm</span>, <span class="mono-inline">npx</span>, <span class="mono-inline">uv</span>, <span class="mono-inline">pip</span>, <span class="mono-inline">Cargo</span> (Rust), <span class="mono-inline">Homebrew</span>, and stale project artifacts.</p>
+      <h3>🎵 Your Everyday Apps</h3>
+      <p>Apps like <strong>Spotify, Chrome, Safari, Firefox, WhatsApp, Slack, Zoom, and Teams</strong> quietly hoard gigabytes of temporary files. <span class="mono-inline">mistah</span> clears only the cache — <strong>never logging you out or touching passwords</strong>.</p>
     </div>
     <div class="cache-box">
-      <h3>🐳 Containers &amp; Heavy IDEs</h3>
-      <p>Dangling images and builder caches in <span class="mono-inline">Docker / OrbStack</span> (<strong>never</strong> passes <code>--volumes</code>, keeping local databases safe), <span class="mono-inline">Xcode DerivedData</span>, <span class="mono-inline">Archives</span>, <span class="mono-inline">iOS DeviceSupport</span>, and old <span class="mono-inline">JetBrains</span> directories.</p>
+      <h3>📱 iPhone, Downloads &amp; "System Data"</h3>
+      <p>Finds old iPhone/iPad backups, heavy Mail attachments, hidden Time Machine snapshots bloating macOS, and old installers (<span class="mono-inline">.dmg</span> / <span class="mono-inline">.zip</span>) you already unpacked months ago.</p>
     </div>
     <div class="cache-box">
-      <h3>🍏 OS Snapshots &amp; Apps</h3>
-      <p>Hidden macOS <span class="mono-inline">Time Machine</span> snapshots, stale iPhone backups (<span class="mono-inline">MobileSync</span>), browser caches in <span class="mono-inline">Chrome / Safari / Firefox</span> (preserving cookies and logins), Slack, Spotify, Discord, Teams, and Zoom.</p>
+      <h3>🛠️ Creative or Developer? Covered</h3>
+      <p>If it detects creative or coding tools on your machine, it automatically includes caches from <strong>Figma, Xcode, Docker, Homebrew, or Node</strong> without ever touching active projects or databases.</p>
     </div>
   </div>
 </section>
@@ -778,26 +836,25 @@
 </section>
 
 <section id="install">
-  <div class="section-eyebrow">install</div>
-  <h2>One <span class="gold">line</span>.</h2>
-  <p style="font-size:15px; margin-bottom:8px; font-weight:500;">
-    macOS with Homebrew? <span class="mono-inline">brew tap sistematlan/tools &amp;&amp; brew install mistah</span> — auto-updated on every release.
-  </p>
-  <p style="font-size:18px; max-width:620px; margin-bottom:8px; margin-top:20px; font-weight:500;">
-    Or run the universal POSIX installer (macOS, Linux, and WSL):
+  <div class="section-eyebrow">install in 30 seconds</div>
+  <h2>One <span class="gold">line</span> and done.</h2>
+  <p style="font-size:18px; max-width:680px; margin-bottom:12px; font-weight:500;">
+    <strong>1.</strong> Open the <strong>Terminal</strong> app on your Mac (press <span class="mono-inline">⌘ + Space</span> and type Terminal) or Linux.<br/>
+    <strong>2.</strong> Paste this line and press <span class="mono-inline">Enter</span>.<br/>
+    <strong>3.</strong> Type <span class="mono-inline">mistah</span> anytime you want to free up space.
   </p>
   <div class="install-box">
     <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
     <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
   </div>
-  <p style="font-size:15px; margin-top:16px; font-weight:500;">
-    Windows? <span class="mono-inline">scoop bucket add sistematlan https://github.com/sistematlan/scoop-bucket &amp;&amp; scoop install mistah</span> — or grab the standalone <span class="mono-inline">.zip</span> from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a>.
+  <p style="font-size:15px; margin-top:18px; font-weight:500;">
+    On <strong>Windows</strong>? Download the ready-to-run <span class="mono-inline">.zip</span> from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a> (or install via Scoop: <span class="mono-inline">scoop bucket add sistematlan https://github.com/sistematlan/scoop-bucket &amp;&amp; scoop install mistah</span>).
   </p>
   <p style="font-size:15px; margin-top:8px; font-weight:500;">
-    Linux packages (<span class="mono-inline">.deb</span> / <span class="mono-inline">.rpm</span>) or Go toolchain? Download from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a> or build directly via <span class="mono-inline">go install github.com/sistematlan/mistah@latest</span>.
+    Have <strong>Homebrew</strong> on Mac? You can also run <span class="mono-inline">brew tap sistematlan/tools &amp;&amp; brew install mistah</span>.
   </p>
   <div class="support-note">
-    <p>mistah is free, ad-free, and telemetry-free — we don't sell your data because we never collect it. If it freed up gigabytes for you, buy us a coffee or check out <a href="https://damp.sistematlan.com/en/" style="color:var(--ink); font-weight:700; text-decoration:underline;">DAMP</a> (our low-RAM Docker local dev platform).</p>
+    <p>mistah is free, ad-free, and subscription-free — we don't sell your data because we never collect it. If it freed up gigabytes and saved your day, consider buying us a coffee.</p>
     <a href="https://buymeacoffee.com/sistematlan" class="btn btn-coffee" target="_blank" rel="noopener noreferrer sponsored">☕ BUY US A COFFEE</a>
   </div>
 </section>
@@ -838,76 +895,248 @@
     const dustContainer = document.getElementById("dust-container");
     const broomEl = document.getElementById("broom");
     const broomInner = document.getElementById("broom-inner");
+    const broomShadow = document.getElementById("broom-shadow");
+    const skirtBack = document.getElementById("skirt-back");
+    const skirtFront = document.getElementById("skirt-front");
+    const strawRibs = Array.from(document.querySelectorAll(".straw-rib"));
+    const statusBadge = document.getElementById("sweep-status");
     const trash = gsap.utils.toArray(".trash");
 
-    const SWEEP_FROM_X = 380;
-    const SWEEP_TO_X = 100;
-    const BROOM_Y = 75;
+    const SWEEP_FROM_X = 386;
+    const SWEEP_TO_X = 88;
+    const BROOM_Y = 66;
+    const rig = { bend: 0 };
+    let freedGB = 0;
 
-    function resetStage() {
-      gsap.set(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y });
-      gsap.set(broomInner, { rotation: -6, transformOrigin: "0% 0%" });
-      gsap.set(trash, { opacity: 1, scale: 1, y: 0 });
-      trash.forEach((t) => t.removeAttribute("data-cleaned"));
+    function renderSkirt(bend) {
+      const topY = 246;
+      const comp = Math.min(9, Math.abs(bend) * 0.2);
+      const botY = 326 - comp;
+      const midY = (topY + botY) * 0.52;
+
+      function buildSkirtPath(topHalf, botHalf, shift, notchDepth) {
+        const lTop = -topHalf;
+        const rTop = topHalf;
+        const lBot = -botHalf + shift;
+        const rBot = botHalf + shift;
+        const lCtrl = -((topHalf + botHalf) * 0.5) + shift * 0.42;
+        const rCtrl = ((topHalf + botHalf) * 0.5) + shift * 0.42;
+        const span = rBot - lBot;
+        const n1 = lBot + span * 0.20;
+        const n2 = lBot + span * 0.42;
+        const n3 = lBot + span * 0.64;
+        const n4 = lBot + span * 0.84;
+
+        return [
+          `M ${lTop.toFixed(1)},${topY}`,
+          `L ${rTop.toFixed(1)},${topY}`,
+          `Q ${rCtrl.toFixed(1)},${midY.toFixed(1)} ${rBot.toFixed(1)},${botY.toFixed(1)}`,
+          `L ${(n4 + 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${n4.toFixed(1)},${(botY - notchDepth).toFixed(1)}`,
+          `L ${(n4 - 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${(n3 + 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${n3.toFixed(1)},${(botY - notchDepth * 1.15).toFixed(1)}`,
+          `L ${(n3 - 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${(n2 + 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${n2.toFixed(1)},${(botY - notchDepth).toFixed(1)}`,
+          `L ${(n2 - 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${(n1 + 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${n1.toFixed(1)},${(botY - notchDepth * 1.1).toFixed(1)}`,
+          `L ${(n1 - 4).toFixed(1)},${botY.toFixed(1)}`,
+          `L ${lBot.toFixed(1)},${botY.toFixed(1)}`,
+          `Q ${lCtrl.toFixed(1)},${midY.toFixed(1)} ${lTop.toFixed(1)},${topY}`,
+          "Z"
+        ].join(" ");
+      }
+
+      skirtBack.setAttribute("d", buildSkirtPath(35, 53, bend * 1.08 + 4, 6));
+      skirtFront.setAttribute("d", buildSkirtPath(33, 49, bend, 8));
+
+      strawRibs.forEach((rib) => {
+        const t = parseFloat(rib.getAttribute("data-t") || "0");
+        const x0 = t * 29;
+        const x1 = t * 43 + bend * 0.96;
+        const cx = (x0 + x1) * 0.5 - bend * 0.14;
+        rib.setAttribute(
+          "d",
+          `M ${x0.toFixed(1)},${topY + 4} Q ${cx.toFixed(1)},${midY.toFixed(1)} ${x1.toFixed(1)},${(botY - 5).toFixed(1)}`
+        );
+      });
+    }
+
+    function syncShadow() {
+      const bx = gsap.getProperty(broomEl, "x");
+      const by = gsap.getProperty(broomEl, "y");
+      const lift = Math.max(0, BROOM_Y - by);
+      const airRatio = Math.min(1, lift / 40);
+      broomShadow.setAttribute("cx", (bx + rig.bend * 0.7).toFixed(1));
+      broomShadow.setAttribute("rx", (48 * (1 - airRatio * 0.42)).toFixed(1));
+      broomShadow.setAttribute("opacity", (0.19 * (1 - airRatio * 0.65)).toFixed(2));
+    }
+
+    function setBadge(text) {
+      if (statusBadge) statusBadge.textContent = text;
+    }
+
+    function resetTrashItems(animateIn) {
+      freedGB = 0;
+      trash.forEach((t, idx) => {
+        const baseX = parseFloat(t.getAttribute("data-x") || "200");
+        const baseY = parseFloat(t.getAttribute("data-y") || "377");
+        const baseRot = parseFloat(t.getAttribute("data-rot") || "0");
+        t.removeAttribute("data-cleaned");
+        if (animateIn) {
+          gsap.fromTo(
+            t,
+            { autoAlpha: 0, scale: 0, x: baseX, y: baseY - 14, rotation: baseRot - 12, transformOrigin: "50% 50%" },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              x: baseX,
+              y: baseY,
+              rotation: baseRot,
+              transformOrigin: "50% 50%",
+              duration: 0.34,
+              delay: idx * 0.04,
+              ease: "back.out(1.8)",
+              overwrite: true
+            }
+          );
+        } else {
+          gsap.set(t, { autoAlpha: 1, scale: 1, x: baseX, y: baseY, rotation: baseRot, transformOrigin: "50% 50%" });
+        }
+      });
     }
 
     function spawnDust(x, y, count = 4) {
+      const ns = "http://www.w3.org/2000/svg";
       for (let i = 0; i < count; i++) {
-        const ns = "http://www.w3.org/2000/svg";
-        const dot = document.createElementNS(ns, "rect");
-        const size = gsap.utils.random(4, 8);
-        const cx = x + gsap.utils.random(-25, 25);
-        dot.setAttribute("x", cx);
-        dot.setAttribute("y", y);
-        dot.setAttribute("width", size);
-        dot.setAttribute("height", size);
-        dot.setAttribute("fill", gsap.utils.random(["#ff6b35", "#ffd23f", "#4dd99a", "#0d2a1d"]));
-        dot.setAttribute("opacity", "0.85");
-        dot.setAttribute("transform", `rotate(${gsap.utils.random(-30, 30)} ${cx + size / 2} ${y + size / 2})`);
+        const isSparkle = Math.random() < 0.35;
+        const dot = document.createElementNS(ns, isSparkle ? "circle" : "rect");
+        const size = gsap.utils.random(4, 8.5);
+        const cx = x + gsap.utils.random(-22, 18);
+        const fill = gsap.utils.random(["#ff6b35", "#ffd23f", "#4dd99a", "#0d2a1d"]);
+        if (isSparkle) {
+          dot.setAttribute("cx", cx);
+          dot.setAttribute("cy", y);
+          dot.setAttribute("r", size * 0.45);
+        } else {
+          dot.setAttribute("x", cx);
+          dot.setAttribute("y", y);
+          dot.setAttribute("width", size);
+          dot.setAttribute("height", size);
+          dot.setAttribute("rx", "1.5");
+        }
+        dot.setAttribute("fill", fill);
+        dot.setAttribute("opacity", "0.9");
         dustContainer.appendChild(dot);
 
         gsap.to(dot, {
-          attr: { x: cx + gsap.utils.random(-60, 60), y: y - gsap.utils.random(80, 160) },
-          opacity: 0,
-          duration: gsap.utils.random(0.9, 1.6),
-          ease: "power1.out",
+          x: gsap.utils.random(-68, 24),
+          y: -gsap.utils.random(48, 128),
+          rotation: gsap.utils.random(-90, 90),
+          autoAlpha: 0,
+          duration: gsap.utils.random(0.65, 1.15),
+          ease: "power2.out",
           onComplete: () => dot.remove(),
         });
       }
     }
 
-    function sweep() {
-      resetStage();
-      const tl = gsap.timeline({ onComplete: sweep });
-      tl.to({}, { duration: 0.4 });
+    let activeTl = null;
+
+    function sweep(firstRun) {
+      if (!firstRun) {
+        resetTrashItems(true);
+      }
+      setBadge("[sweeping...]");
+
+      const tl = gsap.timeline({
+        onUpdate: () => {
+          renderSkirt(rig.bend);
+          syncShadow();
+        },
+        onComplete: () => sweep(false),
+      });
+      activeTl = tl;
+
+      tl.addLabel("press", 0);
+      tl.to(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y, duration: 0.28, ease: "power2.out" }, "press");
+      tl.to(broomInner, { rotation: -7, transformOrigin: "50% 4%", duration: 0.28, ease: "power2.out" }, "press");
+      tl.to(rig, { bend: 20, duration: 0.28, ease: "power2.out" }, "press");
+
+      tl.addLabel("sweep", 0.3);
       tl.to(broomEl, {
         x: SWEEP_TO_X,
-        duration: 3.0,
+        duration: 2.85,
         ease: "power1.inOut",
         onUpdate: function () {
-          const tipX = gsap.getProperty(broomEl, "x");
-          if (Math.random() < 0.32) spawnDust(tipX, 360, 3);
+          const bx = gsap.getProperty(broomEl, "x");
+          const leadEdgeX = bx - 22 + rig.bend * 0.4;
+          if (Math.random() < 0.34) spawnDust(leadEdgeX, 384, 2);
+
           trash.forEach((t) => {
             if (t.getAttribute("data-cleaned") === "1") return;
-            const bbox = t.getBBox();
-            if (tipX < bbox.x + bbox.width / 2 + 12) {
+            const itemX = parseFloat(t.getAttribute("data-x") || "0");
+            const itemY = parseFloat(t.getAttribute("data-y") || "377");
+            if (leadEdgeX <= itemX + 14) {
               t.setAttribute("data-cleaned", "1");
-              gsap.to(t, { opacity: 0, scale: 0.4, y: -30, duration: 0.5, ease: "power2.in", transformOrigin: "center" });
+              const gb = parseFloat(t.getAttribute("data-gb") || "1.5");
+              freedGB += gb;
+              setBadge(`[+${freedGB.toFixed(1)} GB freed]`);
+              spawnDust(itemX, 380, 5);
+
+              gsap.to(t, {
+                x: itemX - gsap.utils.random(36, 65),
+                y: itemY - gsap.utils.random(44, 78),
+                rotation: gsap.utils.random(-55, 45),
+                scale: 0.25,
+                autoAlpha: 0,
+                duration: 0.46,
+                ease: "power2.out"
+              });
             }
           });
         },
-      }, 0.4);
-      tl.to(broomInner, { rotation: -2, yoyo: true, repeat: 7, duration: 0.22, ease: "sine.inOut", transformOrigin: "0% 0%" }, 0.4);
-      tl.to({}, { duration: 0.6 });
+      }, "sweep");
+
+      tl.to(broomEl, { y: BROOM_Y + 4, duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
+      tl.to(broomInner, { rotation: -2.5, transformOrigin: "50% 4%", duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
+      tl.to(rig, { bend: 29, duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
+
+      tl.addLabel("flick", 3.18);
+      tl.call(() => setBadge("[21.3 GB spotless! ★]"), null, "flick");
+      tl.to(broomEl, { x: SWEEP_TO_X - 10, y: BROOM_Y - 34, duration: 0.36, ease: "power2.out" }, "flick");
+      tl.to(broomInner, { rotation: 8, transformOrigin: "50% 4%", duration: 0.36, ease: "back.out(2)" }, "flick");
+      tl.to(rig, { bend: -13, duration: 0.18, ease: "power2.out" }, "flick");
+      tl.to(rig, { bend: 0, duration: 0.42, ease: "elastic.out(1, 0.45)" }, "flick+=0.18");
+
+      tl.addLabel("return", 3.85);
+      tl.to(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y - 26, duration: 0.72, ease: "power2.inOut" }, "return");
+      tl.to(broomInner, { rotation: -5, transformOrigin: "50% 4%", duration: 0.72, ease: "power2.inOut" }, "return");
     }
+
+    renderSkirt(12);
+    gsap.set(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y });
+    gsap.set(broomInner, { rotation: -6, transformOrigin: "50% 4%" });
+    resetTrashItems(false);
+    syncShadow();
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      sweep();
-      return () => gsap.killTweensOf([broomEl, broomInner, trash]);
+      sweep(true);
+      return () => {
+        if (activeTl) activeTl.kill();
+        gsap.killTweensOf([broomEl, broomInner, rig, trash]);
+      };
     });
     mm.add("(prefers-reduced-motion: reduce)", () => {
-      resetStage();
+      renderSkirt(16);
+      gsap.set(broomEl, { x: 265, y: BROOM_Y });
+      gsap.set(broomInner, { rotation: -6, transformOrigin: "50% 4%" });
+      resetTrashItems(false);
+      syncShadow();
+      setBadge("[21.3 GB reclaimable]");
       return () => {};
     });
   });

@@ -10,6 +10,7 @@ import (
 	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/inventory"
 	"github.com/sistematlan/mistah/internal/item"
+	"github.com/sistematlan/mistah/internal/wizard"
 	"github.com/spf13/cobra"
 )
 
@@ -133,6 +134,9 @@ Ejemplos:
 		fmt.Fprintln(out, i18n.T("cleaner.summary", s.Removed, s.Skipped, s.Failed))
 		fmt.Fprintln(out, i18n.T("cleaner.freed",
 			disk.FormatBytes(s.BytesFreed), disk.FormatBytes(s.BytesPlanned)))
+		if mode != cleaner.DryRun {
+			wizard.WriteCoffeeHintIfEarned(out, s.BytesFreed)
+		}
 		return nil
 	},
 }

@@ -32,6 +32,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/item"
 )
 
@@ -209,18 +210,18 @@ func (p *Plan) Run() []Result {
 		}
 
 		if p.Mode == DryRun {
-			fmt.Fprintf(p.Out, "[dry-run] would remove: %s\n", remover.Describe(it))
+			fmt.Fprintf(p.Out, "%s%s\n", i18n.T("cleaner.dry-prefix"), remover.Describe(it))
 			results = append(results, Result{Item: it, Skipped: true, Reason: "dry-run"})
 			continue
 		}
 
-		fmt.Fprintf(p.Out, "removing %s ... ", it.Name)
+		fmt.Fprint(p.Out, i18n.T("cleaner.removing", it.HumanName()))
 		if err := remover.Remove(it); err != nil {
-			fmt.Fprintf(p.Out, "FAILED: %v\n", err)
+			fmt.Fprintln(p.Out, i18n.T("cleaner.failed", err))
 			results = append(results, Result{Item: it, Error: err})
 			continue
 		}
-		fmt.Fprintln(p.Out, "ok")
+		fmt.Fprintln(p.Out, i18n.T("cleaner.ok"))
 		results = append(results, Result{Item: it})
 	}
 	return results
@@ -257,7 +258,7 @@ func viewItem(it item.Item, remover Remover) string {
 	if p, ok := remover.(Previewer); ok {
 		return p.Preview(it)
 	}
-	return fmt.Sprintf("(no preview available for %T)", remover)
+	return i18n.T("cleaner.preview.none", remover)
 }
 
 // ErrUnsafePath is returned when a PathRemover is asked to delete outside SafeRoots.
@@ -299,7 +300,7 @@ func homeOrEmpty() string {
 type PathRemover struct{}
 
 func (PathRemover) Describe(it item.Item) string {
-	return fmt.Sprintf("%s (%s)", it.Path, it.Name)
+	return fmt.Sprintf("%s (%s)", it.Path, it.HumanName())
 }
 
 func validateSafeTarget(rawPath string) (string, error) {
@@ -392,10 +393,10 @@ func (PathRemover) previewPath(path string) string {
 	const maxEntries = 15
 	entries, err := os.ReadDir(path)
 	if err != nil {
-		return fmt.Sprintf("(cannot read %s: %v)", path, err)
+		return i18n.T("cleaner.preview.cannot-read", path, err)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "Contents of %s:\n", path)
+	fmt.Fprintln(&b, i18n.T("cleaner.preview.contents", path))
 	limit := len(entries)
 	if limit > maxEntries {
 		limit = maxEntries
@@ -404,7 +405,7 @@ func (PathRemover) previewPath(path string) string {
 		fmt.Fprintf(&b, "  %s\n", entries[i].Name())
 	}
 	if len(entries) > maxEntries {
-		fmt.Fprintf(&b, "  ... and %d more\n", len(entries)-maxEntries)
+		fmt.Fprintln(&b, i18n.T("cleaner.preview.more", len(entries)-maxEntries))
 	}
 	return b.String()
 }
@@ -501,7 +502,7 @@ type OldFilesRemover struct {
 }
 
 func (r OldFilesRemover) Describe(it item.Item) string {
-	return fmt.Sprintf("borrar archivos >%d días en %s", r.MaxAgeDays, it.Path)
+	return i18n.T("cleaner.describe.old-files", r.MaxAgeDays, it.Path)
 }
 
 func (r OldFilesRemover) Remove(it item.Item) error {

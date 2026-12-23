@@ -108,7 +108,20 @@ func Run(in io.Reader, out io.Writer) error {
 	fmt.Fprintln(out)
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, i18n.T("wizard.thanks"))
+	WriteCoffeeHintIfEarned(out, s.BytesFreed)
 	return nil
+}
+
+// CoffeeHintThresholdBytes is the minimum reclaimed space (1 GiB) required
+// before showing a single discreet support link at the end of a real cleanup.
+const CoffeeHintThresholdBytes int64 = 1 << 30
+
+// WriteCoffeeHintIfEarned prints a discreet one-line Buy Me a Coffee link
+// only when at least 1 GiB was genuinely freed.
+func WriteCoffeeHintIfEarned(out io.Writer, bytesFreed int64) {
+	if bytesFreed >= CoffeeHintThresholdBytes {
+		fmt.Fprintln(out, i18n.T("wizard.coffee"))
+	}
 }
 
 // printIntro prints the small banner shown before the scan.

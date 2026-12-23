@@ -69,7 +69,8 @@ var downloadsCmd = &cobra.Command{
 			sort.Slice(items, func(i, j int) bool { return items[i].Item.Bytes > items[j].Item.Bytes })
 
 			total := sumBytes(items)
-			fmt.Fprintf(out, "\n[%s] %d · %s\n", sub, len(items), disk.FormatBytes(total))
+			subLabel := i18n.T("downloads.sub." + string(sub))
+			fmt.Fprintf(out, "\n[%s] %d · %s\n", subLabel, len(items), disk.FormatBytes(total))
 			fmt.Fprintf(out, "%-50s %-10s %-8s %s\n",
 				cap1(i18n.T("ui.file")), cap1(i18n.T("ui.size")),
 				cap1(i18n.T("ui.age")), cap1(i18n.T("ui.note")))

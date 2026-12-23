@@ -66,6 +66,7 @@ var rootCmd = &cobra.Command{
 	Version: "",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		applyLangFlag()
+		localizeCLI(cmd.Root())
 		return nil
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -102,14 +103,19 @@ func applyLangFlag() {
 	case "en":
 		i18n.Set(i18n.LangEN)
 	default:
-		_ = os.Setenv("LANG", flagLang)
-		i18n.Set("")
+		if l, ok := i18n.ParseLocale(flagLang); ok {
+			i18n.Set(l)
+		} else {
+			_ = os.Setenv("LANG", flagLang)
+			i18n.Set("")
+		}
 	}
 }
 
 func SimpleMode() bool { return !flagAdvanced }
 
 func Execute() {
+	prepareCLI(os.Args[1:])
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
 	}
