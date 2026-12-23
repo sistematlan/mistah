@@ -445,10 +445,33 @@
   }
   .install-box .copy-btn:hover { background: var(--accent-2); color: var(--ink); }
 
+  .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+  .install-card { border: 3px solid var(--ink); background: var(--canvas-2); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .install-card .card-kicker {
+    display: inline-block; align-self: flex-start; background: var(--ink); color: var(--accent-2);
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; margin-bottom: 10px;
+  }
+  .install-card.brew-card .card-kicker { background: var(--accent); color: var(--canvas); }
+  .install-card h3 { font-size: 23px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .install-card .card-desc { font-size: 15px; line-height: 1.5; margin-bottom: 16px; }
+  .install-card .card-note { font-size: 13px; margin-top: 12px; opacity: 0.85; }
+  .install-card .install-box { margin-top: 0; }
+
+  .hero-install-wrap { margin-top: 24px; }
+  .hero-install-tabs { display: flex; gap: 0; margin-bottom: -3px; }
+  .hero-tab {
+    background: var(--canvas-2); color: var(--ink); border: 3px solid var(--ink);
+    margin-right: -3px; padding: 5px 12px; font-family: "JetBrains Mono", monospace;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+    cursor: pointer; transition: background 0.12s ease;
+  }
+  .hero-tab:hover { background: var(--canvas); }
+  .hero-tab.active { background: var(--accent-2); color: var(--ink); position: relative; z-index: 2; }
   .hero-install {
     background: var(--ink); border: 3px solid var(--ink);
     padding: 16px 20px; box-shadow: 6px 6px 0 var(--accent-2);
-    margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
   .hero-install pre { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--canvas); overflow-x: auto; margin: 0; }
   .hero-install pre .prompt-bg { color: var(--jade); }
@@ -502,7 +525,7 @@
   @media (max-width: 880px) {
     .hero { grid-template-columns: 1fr; }
     .broom-stage { justify-self: stretch; max-width: 100%; }
-    .levels, .cache-grid { grid-template-columns: 1fr; }
+    .levels, .cache-grid, .install-grid { grid-template-columns: 1fr; }
     .levels .level { margin-right: 0; margin-bottom: -3px; }
     .features { grid-template-columns: 1fr; }
     .etymology { grid-template-columns: 1fr; gap: 24px; padding: 32px; }
@@ -545,9 +568,15 @@
       <a href="#install" class="btn btn-primary">INSTALL FREE ↓</a>
       <a href="#how" class="btn btn-ghost">SEE HOW IT WORKS →</a>
     </div>
-    <div class="hero-install">
-      <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
-      <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+    <div class="hero-install-wrap">
+      <div class="hero-install-tabs" role="tablist" aria-label="Install method">
+        <button type="button" class="hero-tab active" data-cmd="curl -fsSL https://mistah.sistematlan.com/install.sh | sh" data-html="<span class='prompt-bg'>$</span> curl -fsSL <span class='accent-bg'>https://mistah.sistematlan.com/install.sh</span> | sh" onclick="switchHeroCmd(this)">Direct (Mac / Linux)</button>
+        <button type="button" class="hero-tab" data-cmd="brew tap sistematlan/tools && brew install mistah" data-html="<span class='prompt-bg'>$</span> brew tap <span class='accent-bg'>sistematlan/tools</span> &amp;&amp; brew install <span class='accent-bg'>mistah</span>" onclick="switchHeroCmd(this)">Homebrew</button>
+      </div>
+      <div class="hero-install">
+        <pre id="hero-cmd-pre"><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
+        <button class="copy-btn" id="hero-copy-btn" data-copy="curl -fsSL https://mistah.sistematlan.com/install.sh | sh" onclick="navigator.clipboard.writeText(this.getAttribute('data-copy')); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+      </div>
     </div>
   </div>
 
@@ -838,20 +867,48 @@
 <section id="install">
   <div class="section-eyebrow">install in 30 seconds</div>
   <h2>One <span class="gold">line</span> and done.</h2>
-  <p style="font-size:18px; max-width:680px; margin-bottom:12px; font-weight:500;">
-    <strong>1.</strong> Open the <strong>Terminal</strong> app on your Mac (press <span class="mono-inline">⌘ + Space</span> and type Terminal) or Linux.<br/>
-    <strong>2.</strong> Paste this line and press <span class="mono-inline">Enter</span>.<br/>
-    <strong>3.</strong> Type <span class="mono-inline">mistah</span> anytime you want to free up space.
+  <p style="font-size:18px; max-width:720px; margin-bottom:8px; font-weight:500;">
+    <strong>1.</strong> Open the <strong>Terminal</strong> app on your Mac (press <span class="mono-inline">⌘ + Space</span> → Terminal) or Linux.<br/>
+    <strong>2.</strong> Pick your preferred option below, paste it, and press <span class="mono-inline">Enter</span>.<br/>
+    <strong>3.</strong> Type <span class="mono-inline">mistah</span> anytime you want to reclaim disk space.
   </p>
-  <div class="install-box">
-    <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
-    <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+
+  <div class="install-grid">
+    <div class="install-card">
+      <div>
+        <span class="card-kicker">Option A · Zero prerequisites</span>
+        <h3>Direct installer (Mac &amp; Linux)</h3>
+        <p class="card-desc">Works out-of-the-box on any Mac or Linux machine with nothing pre-installed. Verifies SHA-256 checksums automatically.</p>
+      </div>
+      <div>
+        <div class="install-box">
+          <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-card brew-card">
+      <div>
+        <span class="card-kicker">Option B · Homebrew</span>
+        <h3>Homebrew (macOS)</h3>
+        <p class="card-desc">Already use Homebrew? Install from our official tap and stay up to date anytime with <span class="mono-inline">brew upgrade --cask mistah</span>.</p>
+      </div>
+      <div>
+        <div class="install-box">
+          <pre><span class="prompt-bg">$</span> brew tap <span class="accent-bg">sistematlan/tools</span> &amp;&amp; brew install <span class="accent-bg">mistah</span></pre>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('brew tap sistematlan/tools && brew install mistah'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+        </div>
+        <p class="card-note">First time using our tap? If Homebrew asks to trust the cask, run <span class="mono-inline">brew trust sistematlan/tools</span>.</p>
+      </div>
+    </div>
   </div>
-  <p style="font-size:15px; margin-top:18px; font-weight:500;">
-    On <strong>Windows</strong>? Download the ready-to-run <span class="mono-inline">.zip</span> from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a> (or install via Scoop: <span class="mono-inline">scoop bucket add sistematlan https://github.com/sistematlan/scoop-bucket &amp;&amp; scoop install mistah</span>).
+
+  <p style="font-size:15px; margin-top:20px; font-weight:500;">
+    On <strong>Windows</strong>? Download the ready-to-run <span class="mono-inline">.zip</span> from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a>, or install via Scoop: <span class="mono-inline">scoop bucket add sistematlan https://github.com/sistematlan/scoop-bucket &amp;&amp; scoop install mistah</span>.
   </p>
   <p style="font-size:15px; margin-top:8px; font-weight:500;">
-    Have <strong>Homebrew</strong> on Mac? You can also run <span class="mono-inline">brew tap sistematlan/tools &amp;&amp; brew install mistah</span>.
+    Native <strong>Linux</strong> packages (<span class="mono-inline">.deb</span> / <span class="mono-inline">.rpm</span>) or Go? Grab them from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a> or build via <span class="mono-inline">go install github.com/sistematlan/mistah@latest</span>.
   </p>
   <div class="support-note">
     <p>mistah is free, ad-free, and subscription-free — we don't sell your data because we never collect it. If it freed up gigabytes and saved your day, consider buying us a coffee.</p>
@@ -889,6 +946,15 @@
 </footer>
 
 <script>
+  function switchHeroCmd(btn) {
+    document.querySelectorAll(".hero-tab").forEach((t) => t.classList.remove("active"));
+    btn.classList.add("active");
+    const pre = document.getElementById("hero-cmd-pre");
+    const copyBtn = document.getElementById("hero-copy-btn");
+    if (pre) pre.innerHTML = btn.getAttribute("data-html");
+    if (copyBtn) copyBtn.setAttribute("data-copy", btn.getAttribute("data-cmd"));
+  }
+
   window.addEventListener("DOMContentLoaded", function () {
     if (typeof gsap === "undefined") return;
 
