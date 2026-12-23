@@ -1069,7 +1069,9 @@
     const SWEEP_FROM_X = 386;
     const SWEEP_TO_X = 88;
     const BROOM_Y = 66;
-    const rig = { bend: 0 };
+    // Animate pure numeric rig state and write explicit SVG transforms so GSAP smoothOrigin
+    // never accumulates yOffset drift when dynamic <path> bristles change getBBox().
+    const rig = { x: SWEEP_FROM_X, y: BROOM_Y, rot: -6, bend: 12 };
     let freedGB = 0;
 
     // Updates quadratic Bézier geometry of the straw skirt & fibers for realistic bristle flex
@@ -1129,18 +1131,31 @@
       });
     }
 
-    function syncShadow() {
-      const bx = gsap.getProperty(broomEl, "x");
-      const by = gsap.getProperty(broomEl, "y");
-      const lift = Math.max(0, BROOM_Y - by);
+    function renderRig() {
+      broomEl.setAttribute("transform", `translate(${rig.x.toFixed(2)} ${rig.y.toFixed(2)})`);
+      broomInner.setAttribute("transform", `rotate(${rig.rot.toFixed(2)} 0 13)`);
+      renderSkirt(rig.bend);
+
+      const lift = Math.max(0, BROOM_Y - rig.y);
       const airRatio = Math.min(1, lift / 40);
-      broomShadow.setAttribute("cx", (bx + rig.bend * 0.7).toFixed(1));
+      // Account for handle rotation around (0, 13) shifting the bristle head horizontally
+      const rad = (rig.rot * Math.PI) / 180;
+      const tipX = rig.x - Math.sin(rad) * 310 + rig.bend * 0.65;
+      broomShadow.setAttribute("cx", tipX.toFixed(1));
       broomShadow.setAttribute("rx", (48 * (1 - airRatio * 0.42)).toFixed(1));
       broomShadow.setAttribute("opacity", (0.19 * (1 - airRatio * 0.65)).toFixed(2));
     }
 
     function setBadge(text) {
       if (statusBadge) statusBadge.textContent = text;
+    }
+
+    function applyTrashTransform(el, st) {
+      el.setAttribute(
+        "transform",
+        `translate(${st.x.toFixed(2)} ${st.y.toFixed(2)}) rotate(${st.rot.toFixed(2)}) scale(${st.scale.toFixed(3)})`
+      );
+      el.style.opacity = st.alpha.toFixed(3);
     }
 
     function resetTrashItems(animateIn) {
@@ -1150,25 +1165,26 @@
         const baseY = parseFloat(t.getAttribute("data-y") || "377");
         const baseRot = parseFloat(t.getAttribute("data-rot") || "0");
         t.removeAttribute("data-cleaned");
+        gsap.killTweensOf(t._st);
         if (animateIn) {
-          gsap.fromTo(
-            t,
-            { autoAlpha: 0, scale: 0, x: baseX, y: baseY - 14, rotation: baseRot - 12, transformOrigin: "50% 50%" },
-            {
-              autoAlpha: 1,
-              scale: 1,
-              x: baseX,
-              y: baseY,
-              rotation: baseRot,
-              transformOrigin: "50% 50%",
-              duration: 0.34,
-              delay: idx * 0.04,
-              ease: "back.out(1.8)",
-              overwrite: true
-            }
-          );
+          const st = { x: baseX, y: baseY - 14, rot: baseRot - 12, scale: 0, alpha: 0 };
+          t._st = st;
+          applyTrashTransform(t, st);
+          gsap.to(st, {
+            x: baseX,
+            y: baseY,
+            rot: baseRot,
+            scale: 1,
+            alpha: 1,
+            duration: 0.34,
+            delay: idx * 0.04,
+            ease: "back.out(1.8)",
+            onUpdate: () => applyTrashTransform(t, st),
+          });
         } else {
-          gsap.set(t, { autoAlpha: 1, scale: 1, x: baseX, y: baseY, rotation: baseRot, transformOrigin: "50% 50%" });
+          const st = { x: baseX, y: baseY, rot: baseRot, scale: 1, alpha: 1 };
+          t._st = st;
+          applyTrashTransform(t, st);
         }
       });
     }
@@ -1182,27 +1198,34 @@
         const cx = x + gsap.utils.random(-22, 18);
         const fill = gsap.utils.random(["#ff6b35", "#ffd23f", "#4dd99a", "#0d2a1d"]);
         if (isSparkle) {
-          dot.setAttribute("cx", cx);
-          dot.setAttribute("cy", y);
-          dot.setAttribute("r", size * 0.45);
+          dot.setAttribute("cx", "0");
+          dot.setAttribute("cy", "0");
+          dot.setAttribute("r", (size * 0.45).toFixed(1));
         } else {
-          dot.setAttribute("x", cx);
-          dot.setAttribute("y", y);
-          dot.setAttribute("width", size);
-          dot.setAttribute("height", size);
+          dot.setAttribute("x", (-size / 2).toFixed(1));
+          dot.setAttribute("y", (-size / 2).toFixed(1));
+          dot.setAttribute("width", size.toFixed(1));
+          dot.setAttribute("height", size.toFixed(1));
           dot.setAttribute("rx", "1.5");
         }
         dot.setAttribute("fill", fill);
-        dot.setAttribute("opacity", "0.9");
         dustContainer.appendChild(dot);
 
-        gsap.to(dot, {
-          x: gsap.utils.random(-68, 24),
-          y: -gsap.utils.random(48, 128),
-          rotation: gsap.utils.random(-90, 90),
-          autoAlpha: 0,
+        const p = { x: cx, y: y, rot: gsap.utils.random(-30, 30), alpha: 0.9 };
+        const syncDot = () => {
+          dot.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(1)})`);
+          dot.setAttribute("opacity", p.alpha.toFixed(2));
+        };
+        syncDot();
+
+        gsap.to(p, {
+          x: cx + gsap.utils.random(-68, 24),
+          y: y - gsap.utils.random(48, 128),
+          rot: p.rot + gsap.utils.random(-90, 90),
+          alpha: 0,
           duration: gsap.utils.random(0.65, 1.15),
           ease: "power2.out",
+          onUpdate: syncDot,
           onComplete: () => dot.remove(),
         });
       }
@@ -1217,30 +1240,25 @@
       setBadge("[barriendo...]");
 
       const tl = gsap.timeline({
-        onUpdate: () => {
-          renderSkirt(rig.bend);
-          syncShadow();
-        },
+        onUpdate: renderRig,
         onComplete: () => sweep(false),
       });
       activeTl = tl;
 
-      // 1. Touchdown & bristle compression onto the floor
+      // 1. Touchdown & bristle compression onto the floor (always exact BROOM_Y = 66)
       tl.addLabel("press", 0);
-      tl.to(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y, duration: 0.28, ease: "power2.out" }, "press");
-      tl.to(broomInner, { rotation: -7, transformOrigin: "50% 4%", duration: 0.28, ease: "power2.out" }, "press");
-      tl.to(rig, { bend: 20, duration: 0.28, ease: "power2.out" }, "press");
+      tl.to(rig, { x: SWEEP_FROM_X, y: BROOM_Y, rot: -7, bend: 20, duration: 0.28, ease: "power2.out" }, "press");
 
       // 2. Rhythmic sweep across the floor with wrist cadence & bristle flex
       tl.addLabel("sweep", 0.3);
-      tl.to(broomEl, {
+      tl.to(rig, {
         x: SWEEP_TO_X,
         duration: 2.85,
         ease: "power1.inOut",
         onUpdate: function () {
-          const bx = gsap.getProperty(broomEl, "x");
-          const leadEdgeX = bx - 22 + rig.bend * 0.4;
-          if (Math.random() < 0.34) spawnDust(leadEdgeX, 384, 2);
+          const rad = (rig.rot * Math.PI) / 180;
+          const leadEdgeX = rig.x - Math.sin(rad) * 310 - 24 + rig.bend * 0.4;
+          if (Math.random() < 0.34) spawnDust(leadEdgeX, 386, 2);
 
           trash.forEach((t) => {
             if (t.getAttribute("data-cleaned") === "1") return;
@@ -1251,62 +1269,66 @@
               const gb = parseFloat(t.getAttribute("data-gb") || "1.5");
               freedGB += gb;
               setBadge(`[+${freedGB.toFixed(1)} GB libres]`);
-              spawnDust(itemX, 380, 5);
+              spawnDust(itemX, 382, 5);
 
-              gsap.to(t, {
+              const st = t._st || { x: itemX, y: itemY, rot: 0, scale: 1, alpha: 1 };
+              t._st = st;
+              gsap.killTweensOf(st);
+              gsap.to(st, {
                 x: itemX - gsap.utils.random(36, 65),
                 y: itemY - gsap.utils.random(44, 78),
-                rotation: gsap.utils.random(-55, 45),
+                rot: st.rot + gsap.utils.random(-55, 45),
                 scale: 0.25,
-                autoAlpha: 0,
+                alpha: 0,
                 duration: 0.46,
-                ease: "power2.out"
+                ease: "power2.out",
+                onUpdate: () => applyTrashTransform(t, st),
               });
             }
           });
         },
       }, "sweep");
 
-      // Subtle downward scrub pulses + wrist oscillation + bristle drag pulse
-      tl.to(broomEl, { y: BROOM_Y + 4, duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
-      tl.to(broomInner, { rotation: -2.5, transformOrigin: "50% 4%", duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
-      tl.to(rig, { bend: 29, duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
+      // Subtle downward scrub pulses (even repeat=8 returns y/rot/bend cleanly to start!)
+      tl.to(rig, { y: BROOM_Y + 4, rot: -2.5, bend: 29, duration: 0.35, repeat: 7, yoyo: true, ease: "sine.inOut" }, "sweep");
 
       // 3. Satisfying wrist flick & lift at the end of the stroke
       tl.addLabel("flick", 3.18);
       tl.call(() => setBadge("[¡21.3 GB limpios! ★]"), null, "flick");
-      tl.to(broomEl, { x: SWEEP_TO_X - 10, y: BROOM_Y - 34, duration: 0.36, ease: "power2.out" }, "flick");
-      tl.to(broomInner, { rotation: 8, transformOrigin: "50% 4%", duration: 0.36, ease: "back.out(2)" }, "flick");
+      tl.to(rig, { x: SWEEP_TO_X - 10, y: BROOM_Y - 34, rot: 8, duration: 0.36, ease: "back.out(1.7)" }, "flick");
       tl.to(rig, { bend: -13, duration: 0.18, ease: "power2.out" }, "flick");
       tl.to(rig, { bend: 0, duration: 0.42, ease: "elastic.out(1, 0.45)" }, "flick+=0.18");
 
-      // 4. Pause briefly to admire the spotless floor, then arc smoothly back right
+      // 4. Pause briefly to admire the spotless floor, then arc smoothly back right & land at BROOM_Y
       tl.addLabel("return", 3.85);
-      tl.to(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y - 26, duration: 0.72, ease: "power2.inOut" }, "return");
-      tl.to(broomInner, { rotation: -5, transformOrigin: "50% 4%", duration: 0.72, ease: "power2.inOut" }, "return");
+      tl.to(rig, { x: SWEEP_FROM_X, rot: -5, duration: 0.72, ease: "power2.inOut" }, "return");
+      tl.to(rig, { y: BROOM_Y - 40, duration: 0.36, ease: "sine.out" }, "return");
+      tl.to(rig, { y: BROOM_Y, duration: 0.36, ease: "sine.in" }, "return+=0.36");
     }
 
     // Initial pose
-    renderSkirt(12);
-    gsap.set(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y });
-    gsap.set(broomInner, { rotation: -6, transformOrigin: "50% 4%" });
+    rig.x = SWEEP_FROM_X;
+    rig.y = BROOM_Y;
+    rig.rot = -6;
+    rig.bend = 12;
     resetTrashItems(false);
-    syncShadow();
+    renderRig();
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       sweep(true);
       return () => {
         if (activeTl) activeTl.kill();
-        gsap.killTweensOf([broomEl, broomInner, rig, trash]);
+        gsap.killTweensOf(rig);
       };
     });
     mm.add("(prefers-reduced-motion: reduce)", () => {
-      renderSkirt(16);
-      gsap.set(broomEl, { x: 265, y: BROOM_Y });
-      gsap.set(broomInner, { rotation: -6, transformOrigin: "50% 4%" });
+      rig.x = 265;
+      rig.y = BROOM_Y;
+      rig.rot = -6;
+      rig.bend = 16;
       resetTrashItems(false);
-      syncShadow();
+      renderRig();
       setBadge("[21.3 GB recuperables]");
       return () => {};
     });
