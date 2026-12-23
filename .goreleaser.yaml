@@ -149,25 +149,13 @@ homebrew_casks:
     # install` users don't hit a Gatekeeper block that curl|sh users
     # never see.
     #
-    # NOTE: this raw-Ruby hook generates Homebrew's deprecated
-    # `postflight` stanza. Once GoReleaser v2.19 ships
-    # (goreleaser/goreleaser#6873), migrate to:
-    #
-    #   hooks:
-    #     post:
-    #       install_steps: |
-    #         on_macos do
-    #           run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/mistah"]
-    #         end
-    #
-    # Until then the generated cask in sistematlan/homebrew-tools is
-    # hand-patched to `postflight_steps`; a release cut before v2.19
-    # will regenerate the deprecated stanza and must be re-patched.
+    # Uses GoReleaser v2.19+ declarative `install_steps` -> `postflight_steps`
+    # stanza for Homebrew 5 compatibility.
     hooks:
       post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/mistah"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{"{{staged_path}}"}}/mistah"]
           end
 
 # scoops publishes/updates a Scoop manifest in the sistematlan/scoop-bucket
