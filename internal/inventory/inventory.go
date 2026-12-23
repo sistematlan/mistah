@@ -25,6 +25,7 @@ import (
 	"github.com/sistematlan/mistah/internal/downloads"
 	"github.com/sistematlan/mistah/internal/item"
 	"github.com/sistematlan/mistah/internal/orphans"
+	"github.com/sistematlan/mistah/internal/projects"
 	"github.com/sistematlan/mistah/internal/system"
 )
 
@@ -118,12 +119,15 @@ func Scan() (Inventory, error) {
 	}
 	sys = append(sys, appCaches...)
 
+	devAdv := dev.ScanXcodeSimulators(home)
+	devAdv = append(devAdv, projects.ScanStaleArtifacts(home, 45)...)
+
 	return Inventory{
 		Caches:      cs,
 		Orphans:     orph,
 		Downloads:   downloads.AsItems(ds),
 		System:      sys,
 		Device:      dv,
-		DevAdvanced: dev.ScanXcodeSimulators(home),
+		DevAdvanced: devAdv,
 	}, nil
 }

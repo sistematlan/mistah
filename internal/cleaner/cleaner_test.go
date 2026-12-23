@@ -867,3 +867,33 @@ func TestXcodeSimulatorRemover_RespectsOffLimits(t *testing.T) {
 		t.Fatalf("expected ErrOffLimits, got %v", err)
 	}
 }
+
+func TestPathRemover_RejectsSSHAndSymlinkEscape(t *testing.T) {
+	home := withFakeHome(t)
+	sshKey := filepath.Join(home, ".ssh", "id_ed25519")
+	if err := os.WriteFile(sshKey, []byte("PRIVATE KEY"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Direct attempt on ~/.ssh must fail with ErrOffLimits
+	if err := (PathRemover{}).Remove(item.Item{Path: sshKey}); !errors.Is(err, ErrOffLimits) {
+		t.Fatalf("expected ErrOffLimits for ~/.ssh/id_ed25519, got %v", err)
+	}
+
+	// Symlink inside ~/Library/Caches pointing to ~/.ssh must also be rejected
+	cachesDir := filepath.Join(home, "Library", "Caches")
+	if err := os.MkdirAll(cachesDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	evilLink := filepath.Join(cachesDir, "sneaky-cache")
+	if err := os.Symlink(filepath.Join(home, ".ssh"), evilLink); err != nil {
+		t.Fatal(err)
+	}
+	if err := (PathRemover{}).Remove(item.Item{Path: filepath.Join(evilLink, "id_ed25519")}); !errors.Is(err, ErrOffLimits) {
+		t.Fatalf("expected ErrOffLimits via symlink escape, got %v", err)
+	}
+	if _, err := os.Stat(sshKey); err != nil {
+		t.Fatalf("SSH key must remain untouched: %v", err)
+	}
+}
+

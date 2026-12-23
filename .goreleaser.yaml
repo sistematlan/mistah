@@ -42,12 +42,6 @@ builds:
       # than shipping an untested cross-compile target.
       - goos: windows
         goarch: arm64
-      # Linux arm64 (Raspberry Pi, AWS Graviton, etc.) is a real
-      # audience too, but install.sh doesn't offer it yet either —
-      # adding both together once there's a request avoids shipping an
-      # artifact nobody can actually reach via the one-liner installer.
-      - goos: linux
-        goarch: arm64
     # ldflags trim debug paths and embed version metadata so `mistah --version`
     # (when we add it) reflects the tag.
     ldflags:
@@ -101,7 +95,7 @@ release:
   header: |
     ## mistah {{ .Version }}
 
-    Limpia tu Mac al estilo open-source.
+    Limpia tu Mac, Windows o Linux al estilo open-source.
 
     ### Install
 
@@ -154,6 +148,21 @@ homebrew_casks:
     # install.sh already applies for the curl|sh path — so `brew
     # install` users don't hit a Gatekeeper block that curl|sh users
     # never see.
+    #
+    # NOTE: this raw-Ruby hook generates Homebrew's deprecated
+    # `postflight` stanza. Once GoReleaser v2.19 ships
+    # (goreleaser/goreleaser#6873), migrate to:
+    #
+    #   hooks:
+    #     post:
+    #       install_steps: |
+    #         on_macos do
+    #           run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/mistah"]
+    #         end
+    #
+    # Until then the generated cask in sistematlan/homebrew-tools is
+    # hand-patched to `postflight_steps`; a release cut before v2.19
+    # will regenerate the deprecated stanza and must be re-patched.
     hooks:
       post:
         install: |

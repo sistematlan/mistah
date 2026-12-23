@@ -68,6 +68,32 @@ func platformEntries() []entry {
 			displayName: "Figma",
 			relPath:     ".config/Figma/Cache",
 		},
+
+		// Electron & AI Code Editors (disposable cache leaves only).
+		{
+			bundleID:    "com.microsoft.VSCode",
+			displayName: "VS Code",
+			subLabel:    "Cache",
+			relPath:     ".config/Code/Cache",
+		},
+		{
+			bundleID:    "com.microsoft.VSCode",
+			displayName: "VS Code",
+			subLabel:    "CachedData",
+			relPath:     ".config/Code/CachedData",
+		},
+		{
+			bundleID:    "com.todesktop.230313mzl4w4u92",
+			displayName: "Cursor",
+			subLabel:    "Cache",
+			relPath:     ".config/Cursor/Cache",
+		},
+		{
+			bundleID:    "com.todesktop.230313mzl4w4u92",
+			displayName: "Cursor",
+			subLabel:    "CachedData",
+			relPath:     ".config/Cursor/CachedData",
+		},
 	}
 }
 

@@ -55,6 +55,9 @@ func DefaultOffLimits(home string) []string {
 		filepath.Join(home, "Music"),
 		filepath.Join(home, ".gnupg"),
 		filepath.Join(home, ".ssh"),
+		filepath.Join(home, ".aws"),
+		filepath.Join(home, ".kube"),
+		filepath.Join(home, ".config", "gcloud"),
 		filepath.Join(home, ".mozilla"),
 		filepath.Join(home, ".thunderbird"),
 	}

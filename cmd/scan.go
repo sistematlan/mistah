@@ -6,6 +6,7 @@ import (
 
 	"github.com/sistematlan/mistah/internal/apps"
 	"github.com/sistematlan/mistah/internal/disk"
+	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/inventory"
 	"github.com/sistematlan/mistah/internal/item"
 	"github.com/spf13/cobra"
@@ -15,18 +16,11 @@ var scanCmd = &cobra.Command{
 	Use:   "scan",
 	Short: "Escaneo completo: disco, apps y todo lo recuperable por categoría",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		fmt.Println("=== mistah scan ===")
-		fmt.Println()
-
-		// 1. Disk usage.
 		info, err := disk.Usage("/")
 		if err != nil {
 			return err
 		}
-		fmt.Printf("Disco\n  Total: %s  Usado: %s  Libre: %s (%.0f%%)\n\n",
-			info.TotalStr, info.UsedStr, info.FreeStr, info.UsedPct)
 
-		// 2. Apps with last-use heuristic.
 		appList, err := apps.List()
 		if err != nil {
 			return err
@@ -37,57 +31,95 @@ var scanCmd = &cobra.Command{
 				unused++
 			}
 		}
-		fmt.Printf("Apps instaladas: %d  (sin uso >90d: %d)\n\n", len(appList), unused)
 
-		// 3. Full inventory, grouped by source. This is the same scan the
-		// wizard runs, so `scan` and the wizard never disagree on totals.
 		inv, err := inventory.Scan()
 		if err != nil {
 			return err
 		}
 
+		simple := SimpleMode()
+		if JSONMode() {
+			return writeJSON(cmd, map[string]any{
+				"disk": map[string]any{
+					"total_bytes": info.Total,
+					"used_bytes":  info.Used,
+					"free_bytes":  info.Free,
+					"used_pct":    info.UsedPct,
+					"total_human": info.TotalStr,
+					"used_human":  info.UsedStr,
+					"free_human":  info.FreeStr,
+				},
+				"apps": map[string]int{
+					"installed":      len(appList),
+					"unused_90_days": unused,
+				},
+				"recoverable_bytes": inv.TotalBytes(),
+				"recoverable_human": disk.FormatBytes(inv.TotalBytes()),
+				"categories": map[string]any{
+					"system":       toJSONItems(inv.System, simple),
+					"device":       toJSONItems(inv.Device, simple),
+					"caches":       toJSONItems(inv.Caches, simple),
+					"orphans":      toJSONItems(inv.Orphans, simple),
+					"downloads":    toJSONItems(inv.Downloads, simple),
+					"dev_advanced": toJSONItems(inv.DevAdvanced, simple),
+				},
+			})
+		}
+
+		catKey := func(area string) string {
+			if simple {
+				return i18n.T("category." + area + ".simple")
+			}
+			return i18n.T("category." + area + ".advanced")
+		}
+
+		out := cmd.OutOrStdout()
+		fmt.Fprintln(out, "=== mistah scan ===")
+		fmt.Fprintln(out)
+		fmt.Fprintln(out, i18n.T("scan.disk.header"))
+		fmt.Fprintln(out, i18n.T("scan.disk.line", info.TotalStr, info.UsedStr, info.FreeStr, info.UsedPct))
+		fmt.Fprintln(out)
+		fmt.Fprintln(out, i18n.T("scan.apps.line", len(appList), unused))
+		fmt.Fprintln(out)
+
 		groups := []struct {
 			title string
 			items []item.Item
 		}{
-			{"Sistema (papelera, cachés de apps, snapshots, Mail…)", inv.System},
-			{"Dispositivos (backups de iPhone/iPad, firmware iOS)", inv.Device},
-			{"Cachés de desarrollo", inv.Caches},
-			{"Datos huérfanos", inv.Orphans},
-			{"Candidatos en Downloads", inv.Downloads},
-			{"Simuladores Xcode obsoletos", inv.DevAdvanced},
+			{catKey("system"), inv.System},
+			{catKey("device"), inv.Device},
+			{catKey("cache"), inv.Caches},
+			{catKey("orphan"), inv.Orphans},
+			{catKey("download"), inv.Downloads},
+			{i18n.T("scan.group.dev-advanced"), inv.DevAdvanced},
 		}
 
 		for _, g := range groups {
-			printGroup(g.title, g.items)
+			printGroup(cmd, g.title, g.items)
 		}
 
-		// 4. Grand total.
-		fmt.Printf("Recuperable estimado: %s\n", disk.FormatBytes(inv.TotalBytes()))
-		fmt.Println("Ejecuta `mistah clean --dry-run` para ver qué se borraría.")
+		fmt.Fprintln(out, i18n.T("scan.total.line", disk.FormatBytes(inv.TotalBytes())))
+		fmt.Fprintln(out, i18n.T("scan.hint.line"))
 		return nil
 	},
 }
 
-// printGroup renders one category section: a header with the group total
-// and the top entries by size. Empty groups are skipped entirely so the
-// output stays tight on machines that don't have, say, iOS backups.
-func printGroup(title string, items []item.Item) {
+func printGroup(cmd *cobra.Command, title string, items []item.Item) {
 	if len(items) == 0 {
 		return
 	}
+	out := cmd.OutOrStdout()
 	sort.Slice(items, func(i, j int) bool { return items[i].Bytes > items[j].Bytes })
-	fmt.Printf("%s: %s recuperables\n", title, disk.FormatBytes(item.TotalBytes(items)))
+	fmt.Fprintf(out, "%s: %s %s\n", title, disk.FormatBytes(item.TotalBytes(items)), i18n.T("ui.recoverable"))
 	for _, it := range topN(items, 8) {
-		fmt.Printf("  %-34s %s\n", it.HumanName(), disk.FormatBytes(it.Bytes))
+		fmt.Fprintf(out, "  %-34s %s\n", truncate(it.HumanName(), 34), disk.FormatBytes(it.Bytes))
 	}
 	if len(items) > 8 {
-		fmt.Printf("  ... y %d más\n", len(items)-8)
+		fmt.Fprintf(out, "  ... +%d\n", len(items)-8)
 	}
-	fmt.Println()
+	fmt.Fprintln(out)
 }
 
-// topN returns the first n items, or all if the slice is shorter.
 func topN(items []item.Item, n int) []item.Item {
 	if len(items) <= n {
 		return items

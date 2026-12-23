@@ -83,8 +83,9 @@ func Scan() ([]Detail, error) {
 func ScanPath(root string) ([]Detail, error) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
-		// Missing Downloads is not an error — just no items.
-		if os.IsNotExist(err) {
+		// Missing or TCC-restricted Downloads (e.g. macOS privacy deny, SSH,
+		// or sandboxed shell) must not crash the entire inventory scan.
+		if os.IsNotExist(err) || os.IsPermission(err) {
 			return nil, nil
 		}
 		return nil, err

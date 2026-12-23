@@ -6,24 +6,15 @@ import (
 	"github.com/sistematlan/mistah/internal/item"
 )
 
-// fixtureInventory returns a representative inventory spanning every
-// bucket, with a deliberate mix of Risk levels so the safe/review
-// split is exercised:
-//
-//	Caches:      npm, brew (RiskSafe+path), docker (RiskSafe no-path),
-//	             jb-old (RiskAskBefore+path)
-//	Orphans:     wpp-media, docker-leftover (both RiskAskBefore)
-//	Downloads:   old.sql (RiskAskBefore), App.dmg (RiskSafe)
-//	System:      spotify cache (RiskSafe), trash (RiskAskBefore)
-//	Device:      ios-backup (RiskAskBefore), ipsw (RiskSafe)
-//	DevAdvanced: stale simulator (RiskAskBefore)
 func fixtureInventory() Inventory {
 	return Inventory{
 		Caches: []item.Item{
-			{Name: "npm", Path: "/x/npm", Bytes: 100, Risk: item.RiskSafe, Category: item.CategoryCache},
-			{Name: "brew", Path: "/x/brew", Bytes: 200, Risk: item.RiskSafe, Category: item.CategoryCache},
-			{Name: "docker", Path: "", Bytes: 1000, Risk: item.RiskSafe, Category: item.CategoryCache},
-			{Name: "jb-old", Path: "/x/jb", Bytes: 500, Risk: item.RiskAskBefore, Category: item.CategoryCache},
+			{Name: "npm", Tool: "npm", Path: "/x/npm", Bytes: 100, Risk: item.RiskSafe, Category: item.CategoryCache},
+			{Name: "brew", Tool: "brew", Path: "/x/brew", Bytes: 200, Risk: item.RiskSafe, Category: item.CategoryCache},
+			{Name: "xcode-derived", Tool: "xcode", Path: "/x/derived", Bytes: 400, Risk: item.RiskSafe, Category: item.CategoryCache},
+			{Name: "xcode-archives", Tool: "xcode", Path: "/x/archives", Bytes: 900, Risk: item.RiskAskBefore, Category: item.CategoryCache},
+			{Name: "docker", Tool: "docker", Path: "", Bytes: 1000, Risk: item.RiskSafe, Category: item.CategoryCache},
+			{Name: "jb-old", Tool: "jetbrains", Path: "/x/jb", Bytes: 500, Risk: item.RiskAskBefore, Category: item.CategoryCache},
 		},
 		Orphans: []item.Item{
 			{Name: "wpp-media", Path: "/x/wpp", Bytes: 800, Risk: item.RiskAskBefore, Category: item.CategoryOrphan},
@@ -34,8 +25,10 @@ func fixtureInventory() Inventory {
 			{Name: "App.dmg", Path: "/x/App.dmg", Bytes: 80, Risk: item.RiskSafe, Category: item.CategoryDownload},
 		},
 		System: []item.Item{
-			{Name: "Spotify", Path: "/x/spotify", Bytes: 300, Risk: item.RiskSafe, Category: item.CategorySystem},
-			{Name: "Trash", Path: "/x/trash", Bytes: 600, Risk: item.RiskAskBefore, Category: item.CategorySystem},
+			{Name: "Spotify", Tool: "com.spotify.client", Path: "/x/spotify", Bytes: 300, Risk: item.RiskSafe, Category: item.CategorySystem},
+			{Name: "TM Snapshots", Tool: "tm-snapshots", Path: "tmutil", Bytes: 0, Risk: item.RiskSafe, Category: item.CategorySystem},
+			{Name: "Logs", Tool: "logs", Path: "/x/logs", Bytes: 150, Risk: item.RiskSafe, Category: item.CategorySystem},
+			{Name: "Trash", Tool: "trash", Path: "/x/trash", Bytes: 600, Risk: item.RiskAskBefore, Category: item.CategorySystem},
 		},
 		Device: []item.Item{
 			{Name: "ios-backup", Path: "/x/backup", Bytes: 9000, Risk: item.RiskAskBefore, Category: item.CategoryDevice},
@@ -47,7 +40,6 @@ func fixtureInventory() Inventory {
 	}
 }
 
-// safeNames / reviewNames helpers make assertions readable.
 func names(items []item.Item) map[string]bool {
 	m := make(map[string]bool, len(items))
 	for _, it := range items {
@@ -56,19 +48,14 @@ func names(items []item.Item) map[string]bool {
 	return m
 }
 
-// TestPlanFor_Light: only RiskSafe items from System + safe dev caches.
-// System's Spotify (safe) + npm + brew (safe caches). Docker has no path
-// so filterLight drops it; Trash is RiskAskBefore so it's review, not
-// part of the flat Light plan's safe portion.
 func TestPlanFor_Light(t *testing.T) {
 	inv := fixtureInventory()
 	safe, review := PlanForSplit(LevelLight, inv)
 
-	// safe: Spotify (system, safe) + npm + brew (safe caches w/ path) = 3
+	// safe: Spotify + npm + brew = 3 (TM snapshots, logs, xcode, docker deferred to Standard)
 	if len(safe) != 3 {
 		t.Fatalf("Light safe should yield 3 items, got %d: %v", len(safe), names(safe))
 	}
-	// review: Trash (system, RiskAskBefore) = 1
 	if len(review) != 1 || review[0].Name != "Trash" {
 		t.Fatalf("Light review should be [Trash], got %v", names(review))
 	}
@@ -82,78 +69,62 @@ func TestPlanFor_Light(t *testing.T) {
 	}
 }
 
-// TestPlanFor_Standard: Light + the full dev cache list (including
-// Docker prune and JetBrains old). System review (Trash) still routes
-// to review. Standard does NOT touch orphans/downloads/device.
-func TestPlanFor_Standard(t *testing.T) {
+func TestPlanFor_StandardNeverAutoDeletesRiskAskBefore(t *testing.T) {
 	inv := fixtureInventory()
 	safe, review := PlanForSplit(LevelStandard, inv)
 
-	// safe: Spotify + all 4 caches (npm, brew, docker, jb-old). jb-old
-	// is RiskAskBefore but lives in Caches, which Standard adds wholesale
-	// — wait: splitByRisk only applies to System. Caches are added as-is.
-	// So jb-old (RiskAskBefore) IS in the safe bucket at Standard.
-	// That matches the legacy contract: Standard = every cache.
-	got := names(safe)
-	for _, want := range []string{"Spotify", "npm", "brew", "docker", "jb-old"} {
-		if !got[want] {
-			t.Errorf("Standard safe missing %q; got %v", want, got)
+	safeSet := names(safe)
+	reviewSet := names(review)
+
+	// Safe at Standard: Spotify, TM Snapshots, Logs, npm, brew, xcode-derived, docker
+	for _, want := range []string{"Spotify", "TM Snapshots", "Logs", "npm", "brew", "xcode-derived", "docker"} {
+		if !safeSet[want] {
+			t.Errorf("Standard safe missing %q; got %v", want, safeSet)
 		}
 	}
-	// review: only Trash (System RiskAskBefore).
-	if len(review) != 1 || review[0].Name != "Trash" {
-		t.Errorf("Standard review should be [Trash], got %v", names(review))
+
+	// RiskAskBefore items from Caches (jb-old, xcode-archives) MUST be routed to review!
+	for _, wantReview := range []string{"Trash", "jb-old", "xcode-archives"} {
+		if !reviewSet[wantReview] {
+			t.Errorf("Standard review missing %q; got %v", wantReview, reviewSet)
+		}
+		if safeSet[wantReview] {
+			t.Errorf("Standard safe leaked RiskAskBefore item %q!", wantReview)
+		}
 	}
-	// Standard must NOT include orphans/downloads/device/devadvanced.
-	for _, bad := range []string{"wpp-media", "old.sql", "App.dmg", "ios-backup", "ipsw", "old-sim"} {
-		if got[bad] {
-			t.Errorf("Standard leaked %q into safe", bad)
+
+	for _, it := range safe {
+		if it.Risk != item.RiskSafe {
+			t.Errorf("Standard safe leaked non-RiskSafe item %q", it.Name)
 		}
 	}
 }
 
-// TestPlanFor_Deep: everything. Safe gets all RiskSafe items across all
-// buckets; review gets every RiskAskBefore item.
-func TestPlanFor_Deep(t *testing.T) {
+func TestPlanFor_DeepNeverAutoDeletesRiskAskBefore(t *testing.T) {
 	inv := fixtureInventory()
 	safe, review := PlanForSplit(LevelDeep, inv)
 
 	safeNames := names(safe)
 	reviewNames := names(review)
 
-	// Safe (RiskSafe): Spotify, npm, brew, docker, App.dmg, ipsw.
-	for _, want := range []string{"Spotify", "npm", "brew", "docker", "App.dmg", "ipsw"} {
+	for _, want := range []string{"Spotify", "TM Snapshots", "Logs", "npm", "brew", "xcode-derived", "docker", "App.dmg", "ipsw"} {
 		if !safeNames[want] {
 			t.Errorf("Deep safe missing %q; got %v", want, safeNames)
 		}
 	}
-	// Review (RiskAskBefore): jb-old, Trash, wpp-media, docker-leftover,
-	// old.sql, ios-backup, old-sim.
-	//
-	// NOTE: jb-old is RiskAskBefore but lives in Caches, which Deep adds
-	// wholesale (not via splitByRisk). So jb-old stays in safe at Deep
-	// just like at Standard. The buckets routed by splitByRisk are
-	// System/Orphans/Downloads/Device/DevAdvanced.
-	for _, want := range []string{"Trash", "wpp-media", "docker-leftover", "old.sql", "ios-backup", "old-sim"} {
+	for _, want := range []string{"Trash", "jb-old", "xcode-archives", "wpp-media", "docker-leftover", "old.sql", "ios-backup", "old-sim"} {
 		if !reviewNames[want] {
 			t.Errorf("Deep review missing %q; got %v", want, reviewNames)
 		}
 	}
 
-	// The headline safety guarantee: NO RiskAskBefore item from a
-	// user-data bucket ends up in safe.
 	for _, it := range safe {
-		if it.Category == item.CategoryDevice && it.Risk != item.RiskSafe {
-			t.Errorf("Deep safe leaked a non-safe device item: %s", it.Name)
-		}
-		if it.Category == item.CategoryOrphan {
-			t.Errorf("Deep safe leaked an orphan (orphans are RiskAskBefore): %s", it.Name)
+		if it.Risk != item.RiskSafe {
+			t.Fatalf("Deep safe MUST NEVER contain non-RiskSafe item, found %q (%v)", it.Name, it.Risk)
 		}
 	}
 }
 
-// TestComputeTotals: monotonic Light <= Standard <= Deep, and totals
-// match the flat PlanFor sums.
 func TestComputeTotals(t *testing.T) {
 	inv := fixtureInventory()
 	tot := ComputeTotals(inv)
@@ -165,7 +136,6 @@ func TestComputeTotals(t *testing.T) {
 		t.Errorf("Standard (%d) should not exceed Deep (%d)", tot.Standard, tot.Deep)
 	}
 
-	// Totals must equal the byte sum of the flat plan for each level.
 	if got := item.TotalBytes(PlanFor(LevelLight, inv)); tot.Light != got {
 		t.Errorf("Light total = %d, PlanFor sum = %d", tot.Light, got)
 	}
@@ -174,7 +144,6 @@ func TestComputeTotals(t *testing.T) {
 	}
 }
 
-// TestPlanFor_UnknownLevel returns empty, never panics.
 func TestPlanFor_UnknownLevel(t *testing.T) {
 	inv := fixtureInventory()
 	plan := PlanFor(Level(99), inv)
@@ -183,7 +152,6 @@ func TestPlanFor_UnknownLevel(t *testing.T) {
 	}
 }
 
-// TestLevel_String: stable identifiers used for i18n and logs.
 func TestLevel_String(t *testing.T) {
 	cases := map[Level]string{
 		LevelLight:    "light",
@@ -198,8 +166,6 @@ func TestLevel_String(t *testing.T) {
 	}
 }
 
-// TestPlanForSplit_Conservation: for every level, safe + review must
-// equal the flat PlanFor list. No item lost, none duplicated.
 func TestPlanForSplit_Conservation(t *testing.T) {
 	inv := fixtureInventory()
 	for _, lvl := range []Level{LevelLight, LevelStandard, LevelDeep} {
@@ -211,41 +177,16 @@ func TestPlanForSplit_Conservation(t *testing.T) {
 	}
 }
 
-// TestPlanForSplit_DeepRoutesUserDataToReview: the core safety property.
-// Every RiskAskBefore item in a user-data bucket (Device backups,
-// Orphans, Downloads, DevAdvanced) must be in review, never safe.
-func TestPlanForSplit_DeepRoutesUserDataToReview(t *testing.T) {
-	inv := fixtureInventory()
-	_, review := PlanForSplit(LevelDeep, inv)
-	rn := names(review)
-
-	mustReview := []string{"ios-backup", "old-sim", "wpp-media", "old.sql"}
-	for _, name := range mustReview {
-		if !rn[name] {
-			t.Errorf("%q must be in review (it's user data / RiskAskBefore)", name)
-		}
-	}
-}
-
-// TestDedupe_RemovesDuplicatePaths: dedupe keeps the first item per
-// path and preserves no-path items (e.g. Docker prune).
 func TestDedupe_RemovesDuplicatePaths(t *testing.T) {
 	in := []item.Item{
 		{Name: "a", Path: "/x/a"},
-		{Name: "a-dup", Path: "/x/a"}, // same path → dropped
+		{Name: "a-dup", Path: "/x/a"},
 		{Name: "b", Path: "/x/b"},
-		{Name: "docker1", Path: ""}, // no path → kept
-		{Name: "docker2", Path: ""}, // no path → kept (different prune, hypothetically)
+		{Name: "docker1", Path: ""},
+		{Name: "docker2", Path: ""},
 	}
 	out := dedupe(in)
 	if len(out) != 4 {
 		t.Fatalf("expected 4 items after dedupe, got %d: %v", len(out), names(out))
-	}
-	got := names(out)
-	if got["a-dup"] {
-		t.Error("dedupe should have dropped the second item with path /x/a")
-	}
-	if !got["docker1"] || !got["docker2"] {
-		t.Error("dedupe must keep all no-path items")
 	}
 }

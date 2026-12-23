@@ -302,22 +302,81 @@ func (PathRemover) Describe(it item.Item) string {
 	return fmt.Sprintf("%s (%s)", it.Path, it.Name)
 }
 
-func (PathRemover) Remove(it item.Item) error {
-	if it.Path == "" {
-		return errors.New("empty path")
+func validateSafeTarget(rawPath string) (string, error) {
+	if rawPath == "" {
+		return "", errors.New("empty path")
 	}
-	abs, err := filepath.Abs(it.Path)
+	abs, err := filepath.Abs(rawPath)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if !isUnderSafeRoot(abs) {
-		return fmt.Errorf("%w: %s", ErrUnsafePath, abs)
+		return "", fmt.Errorf("%w: %s", ErrUnsafePath, abs)
 	}
-	// Defense in depth: even paths inside SafeRoots may collide with user
-	// data (e.g. ~/Documents lives under the home dir, which is a SafeRoot).
-	// Reject those before any detector mistake reaches the filesystem.
 	if isOffLimits(abs) {
-		return fmt.Errorf("%w: %s", ErrOffLimits, abs)
+		return "", fmt.Errorf("%w: %s", ErrOffLimits, abs)
+	}
+
+	// Guard against intermediate directory symlinks escaping SafeRoots or pointing into OffLimits
+	// (e.g. ~/Library/Caches/evil-link/id_ed25519 where evil-link -> ~/.ssh).
+	parent := filepath.Dir(abs)
+	if resolvedParent, err := filepath.EvalSymlinks(parent); err == nil && resolvedParent != parent {
+		resolvedCandidate := filepath.Join(resolvedParent, filepath.Base(abs))
+		if !isUnderResolvedSafeRoot(resolvedCandidate) {
+			return "", fmt.Errorf("%w (via symlink): %s", ErrUnsafePath, resolvedCandidate)
+		}
+		if isResolvedOffLimits(resolvedCandidate) {
+			return "", fmt.Errorf("%w (via symlink): %s", ErrOffLimits, resolvedCandidate)
+		}
+	}
+
+	// If target itself is a symlink, verify its resolved target isn't off-limits before touching it.
+	if fi, err := os.Lstat(abs); err == nil && (fi.Mode()&os.ModeSymlink != 0) {
+		if resolvedTarget, err := filepath.EvalSymlinks(abs); err == nil {
+			if !isUnderResolvedSafeRoot(resolvedTarget) {
+				return "", fmt.Errorf("%w (symlink target): %s", ErrUnsafePath, resolvedTarget)
+			}
+			if isResolvedOffLimits(resolvedTarget) {
+				return "", fmt.Errorf("%w (symlink target): %s", ErrOffLimits, resolvedTarget)
+			}
+		}
+	}
+
+	return abs, nil
+}
+
+func isUnderResolvedSafeRoot(resolvedPath string) bool {
+	if isUnderSafeRoot(resolvedPath) {
+		return true
+	}
+	for _, root := range SafeRoots {
+		if rRoot, err := filepath.EvalSymlinks(root); err == nil {
+			if resolvedPath == rRoot || strings.HasPrefix(resolvedPath, rRoot+string(os.PathSeparator)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func isResolvedOffLimits(resolvedPath string) bool {
+	if isOffLimits(resolvedPath) {
+		return true
+	}
+	for _, root := range OffLimits {
+		if rRoot, err := filepath.EvalSymlinks(root); err == nil {
+			if resolvedPath == rRoot || strings.HasPrefix(resolvedPath, rRoot+string(os.PathSeparator)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (PathRemover) Remove(it item.Item) error {
+	abs, err := validateSafeTarget(it.Path)
+	if err != nil {
+		return err
 	}
 	return os.RemoveAll(abs)
 }
@@ -382,22 +441,21 @@ func isOffLimits(abs string) bool {
 	return false
 }
 
-// DockerPruneRemover invokes `docker system prune -f` to free reclaimable space.
-// It does NOT pass --volumes; user data on volumes stays untouched.
-// Docker's CLI is identical on every OS mistah supports, so this remover
-// needs no platform split.
+// DockerPruneRemover reclaims unused Docker images and build cache without
+// destroying stopped containers (e.g. stopped DAMP / Compose projects),
+// custom networks, or data volumes.
 type DockerPruneRemover struct{}
 
 func (DockerPruneRemover) Describe(it item.Item) string {
-	return "docker system prune -f (images, build cache, stopped containers; volumes preserved)"
+	return "docker image prune -f && docker builder prune -f (stopped containers & volumes preserved)"
 }
 
 func (DockerPruneRemover) Remove(it item.Item) error {
-	cmd := exec.Command("docker", "system", "prune", "-f")
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("docker prune failed: %v: %s", err, strings.TrimSpace(string(out)))
+	if out, err := exec.Command("docker", "image", "prune", "-f").CombinedOutput(); err != nil {
+		return fmt.Errorf("docker image prune failed: %v: %s", err, strings.TrimSpace(string(out)))
 	}
+	// Builder prune is best-effort on older daemons without BuildKit
+	_ = exec.Command("docker", "builder", "prune", "-f").Run()
 	return nil
 }
 
@@ -447,21 +505,12 @@ func (r OldFilesRemover) Describe(it item.Item) string {
 }
 
 func (r OldFilesRemover) Remove(it item.Item) error {
-	if it.Path == "" {
-		return errors.New("empty path")
-	}
 	if r.MaxAgeDays <= 0 {
 		return errors.New("OldFilesRemover requires MaxAgeDays > 0")
 	}
-	abs, err := filepath.Abs(it.Path)
+	abs, err := validateSafeTarget(it.Path)
 	if err != nil {
 		return err
-	}
-	if !isUnderSafeRoot(abs) {
-		return fmt.Errorf("%w: %s", ErrUnsafePath, abs)
-	}
-	if isOffLimits(abs) {
-		return fmt.Errorf("%w: %s", ErrOffLimits, abs)
 	}
 
 	cutoff := time.Now().Add(-time.Duration(r.MaxAgeDays) * 24 * time.Hour)

@@ -45,6 +45,48 @@ var english = map[string]string{
 	"caches.yarn.detail.advanced": "downloaded packages",
 	"caches.yarn.detail.simple":   "Downloaded Yarn packages",
 
+	"caches.yarn-berry.name":            "yarn berry cache",
+	"caches.yarn-berry.detail.advanced": "downloaded packages (Yarn 2+)",
+	"caches.yarn-berry.detail.simple":   "Downloaded Yarn 2+ packages",
+
+	// ---- Caches: bun / deno / gradle / cocoapods ----
+	"caches.bun.name":            "Bun install cache",
+	"caches.bun.detail.advanced": "downloaded Bun packages",
+	"caches.bun.detail.simple":   "Downloaded Bun packages",
+
+	"caches.deno.name":            "Deno cache",
+	"caches.deno.detail.advanced": "cached modules & compilation artifacts",
+	"caches.deno.detail.simple":   "Cached Deno modules",
+
+	"caches.gradle.name":            "Gradle cache",
+	"caches.gradle.detail.advanced": "downloaded JARs & build cache",
+	"caches.gradle.detail.simple":   "Cached Java/Android Gradle packages",
+
+	"caches.cocoapods.name":            "CocoaPods cache",
+	"caches.cocoapods.detail.advanced": "downloaded iOS/macOS pod specs & tarballs",
+	"caches.cocoapods.detail.simple":   "Cached CocoaPods libraries",
+
+	// ---- Caches: headless browsers & nuget ----
+	"caches.playwright.name":            "Playwright browsers",
+	"caches.playwright.detail.advanced": "headless browser binaries (reinstall via npx playwright install)",
+	"caches.playwright.detail.simple":   "Downloaded test browsers for Playwright",
+
+	"caches.puppeteer.name":            "Puppeteer browsers",
+	"caches.puppeteer.detail.advanced": "headless Chromium binaries",
+	"caches.puppeteer.detail.simple":   "Downloaded Chromium binaries for Puppeteer",
+
+	"caches.cypress.name":            "Cypress binary cache",
+	"caches.cypress.detail.advanced": "cached Cypress runner binaries",
+	"caches.cypress.detail.simple":   "Downloaded Cypress test runner versions",
+
+	"caches.nuget-packages.name":            "NuGet packages",
+	"caches.nuget-packages.detail.advanced": "restored NuGet packages; re-downloaded on next restore",
+	"caches.nuget-packages.detail.simple":   "Downloaded .NET NuGet packages",
+
+	"caches.nuget-http.name":            "NuGet HTTP cache",
+	"caches.nuget-http.detail.advanced": "NuGet HTTP response cache",
+	"caches.nuget-http.detail.simple":   "Temporary .NET NuGet download cache",
+
 	// ---- Caches: brew ----
 	"caches.brew.name":            "Homebrew cache",
 	"caches.brew.detail.advanced": "downloaded bottles & sources",
@@ -101,8 +143,8 @@ var english = map[string]string{
 	"caches.xcode-derived.detail.simple":   "Xcode build files (regenerate when you compile)",
 
 	"caches.xcode-archives.name":            "Xcode Archives",
-	"caches.xcode-archives.detail.advanced": "old release archives",
-	"caches.xcode-archives.detail.simple":   "Old Xcode app archives",
+	"caches.xcode-archives.detail.advanced": "release .xcarchive bundles & dSYMs — review before deleting",
+	"caches.xcode-archives.detail.simple":   "Release app archives (ask before deleting)",
 
 	"caches.xcode-ios-support.name":            "iOS DeviceSupport",
 	"caches.xcode-ios-support.detail.advanced": "symbol files for old iOS versions",
@@ -114,8 +156,8 @@ var english = map[string]string{
 
 	// ---- Caches: docker ----
 	"caches.docker.name":            "Docker reclaimable",
-	"caches.docker.detail.advanced": "images, build cache, stopped containers (volumes excluded)",
-	"caches.docker.detail.simple":   "Old Docker images and stopped containers",
+	"caches.docker.detail.advanced": "dangling images & build cache (stopped containers & volumes preserved)",
+	"caches.docker.detail.simple":   "Unused Docker images and build cache (stopped containers and databases are kept)",
 
 	// ---- Orphans ----
 	"orphans.docker-leftover.name":            "Docker Desktop leftover",
@@ -175,9 +217,12 @@ var english = map[string]string{
 	"device.ios-backup.detail.simple":   "Backup of %s; last backed up %d days ago",
 	"device.ios-backup.detail.advanced": "MobileSync backup of %s, mtime %d days ago; review before deleting",
 
-	// ---- Dev (old Xcode simulators) ----
+	// ---- Dev (old Xcode simulators & stale project artifacts) ----
 	"dev.xcode-simulator.detail.simple":   "Simulator %s on runtime %s (no longer available)",
 	"dev.xcode-simulator.detail.advanced": "CoreSimulator device %s, runtime %s unavailable",
+
+	"dev.project-artifact.detail.simple":   "Inactive project (%d days); rebuildable via %s",
+	"dev.project-artifact.detail.advanced": "inactive %dd; regenerable via %s",
 
 	// ---- App caches (Spotify, Slack, Discord, Zoom, Teams, etc.) ----
 	// Single key with %s = app name. Avoids 60 keys for 30 apps × 2 langs.
@@ -252,4 +297,25 @@ var english = map[string]string{
 	"wizard.confirm.prompt":      "Proceed? [y/N] ",
 	"wizard.review.header":       "Now let's review the files that might be yours, one by one.",
 	"wizard.review.subtitle":     "These may hold your data: confirm each one with y/N (v=view contents, q=quit).",
+
+	// ---- Projects, Apps & Scan CLI ----
+	"projects.yes":             "yes",
+	"projects.no":              "no",
+	"projects.col.name":        "Project",
+	"projects.col.git":         "Git",
+	"projects.col.last-commit": "Last commit",
+	"projects.col.remote":      "Remote",
+	"projects.col.size":        "Total",
+	"projects.col.artifacts":   "Artifacts",
+	"projects.summary":         "Total across %d projects: %s (regenerable build/deps artifacts: %s)",
+	"projects.not-found":       "Workspace folder %s does not exist. Pass --path <dir> to scan your projects.",
+	"apps.col.name":            "Application",
+	"apps.col.size":            "Size",
+	"apps.col.last-used":       "Last used",
+	"scan.disk.header":         "Disk",
+	"scan.disk.line":           "  Total: %s  Used: %s  Free: %s (%.0f%%)",
+	"scan.apps.line":           "Installed apps: %d  (unused >90d: %d)",
+	"scan.group.dev-advanced":  "Stale dev artifacts & simulators",
+	"scan.total.line":          "Estimated reclaimable: %s",
+	"scan.hint.line":           "Run `mistah clean --dry-run` to preview what would be removed.",
 }

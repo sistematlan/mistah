@@ -25,6 +25,7 @@ import (
 // Name/Detail are the fallback strings for tools without a catalog entry.
 type pathCache struct {
 	keyBase, name, tool, rel, detail string
+	risk                             item.Risk
 }
 
 // Scan runs every cache detector and returns the items found.
@@ -44,6 +45,10 @@ func Scan() ([]item.Item, error) {
 		if !ok {
 			continue
 		}
+		risk := pc.risk
+		if risk == "" {
+			risk = item.RiskSafe
+		}
 		items = append(items, item.Item{
 			Name:      pc.name,
 			NameKey:   "caches." + pc.keyBase + ".name",
@@ -51,7 +56,7 @@ func Scan() ([]item.Item, error) {
 			Path:      path,
 			Bytes:     bytes,
 			Category:  item.CategoryCache,
-			Risk:      item.RiskSafe,
+			Risk:      risk,
 			Detail:    pc.detail,
 			DetailKey: "caches." + pc.keyBase + ".detail",
 		})
@@ -204,7 +209,7 @@ func dockerReclaimable() (item.Item, bool) {
 			continue
 		}
 		kind := strings.TrimSpace(parts[0])
-		if strings.EqualFold(kind, "Local Volumes") {
+		if strings.EqualFold(kind, "Local Volumes") || strings.EqualFold(kind, "Containers") {
 			continue
 		}
 		// Reclaimable column looks like "1.2GB (35%)".
@@ -225,7 +230,7 @@ func dockerReclaimable() (item.Item, bool) {
 		Bytes:     total,
 		Category:  item.CategoryCache,
 		Risk:      item.RiskSafe,
-		Detail:    "images, build cache, stopped containers (volumes excluded)",
+		Detail:    "dangling images & build cache (stopped containers & volumes preserved)",
 		DetailKey: "caches.docker.detail",
 	}, true
 }

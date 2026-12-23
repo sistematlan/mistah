@@ -51,6 +51,11 @@ func DefaultOffLimits(home string) []string {
 		filepath.Join(home, "Movies"),
 		filepath.Join(home, "Pictures"),
 		filepath.Join(home, "Music"),
+		filepath.Join(home, ".ssh"),
+		filepath.Join(home, ".gnupg"),
+		filepath.Join(home, ".aws"),
+		filepath.Join(home, ".kube"),
+		filepath.Join(home, ".config", "gcloud"),
 		filepath.Join(home, "Library", "Mobile Documents"),
 		filepath.Join(home, "Library", "Keychains"),
 		filepath.Join(home, "Library", "Application Support", "AddressBook"),
@@ -108,21 +113,9 @@ func (TrashContentsRemover) Describe(it item.Item) string {
 }
 
 func (TrashContentsRemover) Remove(it item.Item) error {
-	if it.Path == "" {
-		return errors.New("empty path")
-	}
-	abs, err := filepath.Abs(it.Path)
+	abs, err := validateSafeTarget(it.Path)
 	if err != nil {
 		return err
-	}
-	if !isUnderSafeRoot(abs) {
-		return fmt.Errorf("%w: %s", ErrUnsafePath, abs)
-	}
-	// The Trash directory itself is not in OffLimits, but a future
-	// detector mistake (e.g. reporting ~/Documents as the trash path)
-	// is exactly the case OffLimits exists to catch.
-	if isOffLimits(abs) {
-		return fmt.Errorf("%w: %s", ErrOffLimits, abs)
 	}
 
 	entries, err := os.ReadDir(abs)

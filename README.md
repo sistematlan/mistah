@@ -43,16 +43,14 @@ curl -fsSL https://mistah.sistematlan.com/install.sh | sh
 ```
 
 El script detecta tu sistema y arquitectura (macOS `arm64`/`amd64`,
-Linux `amd64`), descarga el binario de la última release de GitHub, y
-lo coloca en `/usr/local/bin/mistah`.
+Linux `amd64`/`arm64`), descarga el binario de la última release de GitHub,
+verifica su hash criptográfico **SHA-256** contra `checksums.txt` y lo coloca
+en `/usr/local/bin/mistah`.
 
-Lee `install.sh` antes de ejecutarlo si tienes dudas — son ~200 líneas de
+Lee `install.sh` antes de ejecutarlo si tienes dudas — son ~220 líneas de
 shell POSIX sin sorpresas. Funciona igual dentro de WSL (Windows
 Subsystem for Linux): ahí `uname` reporta `Linux`, así que el script
 instala el binario Linux normal, no el `.exe` de Windows.
-
-Linux `arm64` (Raspberry Pi, servidores ARM) todavía no se publica —
-abre un issue si lo necesitas.
 
 ### Linux — paquete nativo (.deb / .rpm)
 
@@ -120,7 +118,10 @@ la primera vez; puedes revisar el código fuente antes de confiar en él).
 ```sh
 mistah                          # wizard guiado con tres niveles
 mistah scan                     # escaneo informativo por categoría, no borra nada
+mistah scan --json              # salida JSON estructurada (disponible en todos los comandos)
+mistah projects                 # analiza repos git y peso de node_modules/artefactos
 mistah clean --dry-run          # ver qué se borraría (solo caches dev)
+mistah clean --include-projects # incluye node_modules/build de proyectos inactivos (>45d)
 mistah clean                    # interactivo, ítem por ítem
 mistah clean --include-system   # también papelera/Recycle Bin, cachés de apps, snapshots, logs
 mistah clean --all              # todas las categorías (= wizard Profundo)

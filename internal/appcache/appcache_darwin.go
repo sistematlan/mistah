@@ -113,6 +113,44 @@ func platformEntries() []entry {
 			displayName: "Arc",
 			relPath:     "Library/Caches/company.thebrowser.Browser",
 		},
+
+		// Electron & AI Code Editors — strictly disposable cache leaves only
+		// (User/ settings, extensions, workspaces, and chat history are never touched).
+		{
+			bundleID:    "com.microsoft.VSCode",
+			displayName: "VS Code",
+			subLabel:    "Cache",
+			relPath:     "Library/Application Support/Code/Cache",
+		},
+		{
+			bundleID:    "com.microsoft.VSCode",
+			displayName: "VS Code",
+			subLabel:    "CachedData",
+			relPath:     "Library/Application Support/Code/CachedData",
+		},
+		{
+			bundleID:    "com.todesktop.230313mzl4w4u92",
+			displayName: "Cursor",
+			subLabel:    "Cache",
+			relPath:     "Library/Application Support/Cursor/Cache",
+		},
+		{
+			bundleID:    "com.todesktop.230313mzl4w4u92",
+			displayName: "Cursor",
+			subLabel:    "CachedData",
+			relPath:     "Library/Application Support/Cursor/CachedData",
+		},
+		{
+			bundleID:    "com.exafunction.windsurf",
+			displayName: "Windsurf",
+			subLabel:    "Cache",
+			relPath:     "Library/Application Support/Windsurf/Cache",
+		},
+		{
+			bundleID:    "com.anthropic.claudefordesktop",
+			displayName: "Claude Desktop",
+			relPath:     "Library/Caches/com.anthropic.claudefordesktop",
+		},
 	}
 }
 

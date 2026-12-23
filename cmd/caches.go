@@ -19,26 +19,32 @@ var cachesCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		// Largest first so the user sees impact at the top.
 		sort.Slice(list, func(i, j int) bool { return list[i].Bytes > list[j].Bytes })
 
 		simple := SimpleMode()
-		// Header row uses i18n keys so labels match the user's language.
-		fmt.Printf("%-32s %-10s %-10s %s\n",
+		total := item.TotalBytes(list)
+		if JSONMode() {
+			return writeJSON(cmd, map[string]any{
+				"total_bytes": total,
+				"total_human": disk.FormatBytes(total),
+				"items":       toJSONItems(list, simple),
+			})
+		}
+
+		out := cmd.OutOrStdout()
+		fmt.Fprintf(out, "%-32s %-12s %-10s %s\n",
 			cap1(i18n.T("ui.file")), cap1(i18n.T("ui.tool")), cap1(i18n.T("ui.size")), cap1(i18n.T("ui.detail")))
-		fmt.Printf("%-32s %-10s %-10s %s\n", "----", "----", "----", "----")
+		fmt.Fprintf(out, "%-32s %-12s %-10s %s\n", "----", "----", "----", "----")
 		for _, c := range list {
-			fmt.Printf("%-32s %-10s %-10s %s\n",
+			fmt.Fprintf(out, "%-32s %-12s %-10s %s\n",
 				truncate(c.HumanName(), 32), c.Tool, disk.FormatBytes(c.Bytes), c.HumanDetail(simple))
 		}
-		fmt.Printf("\n%s %s: %s\n",
-			i18n.T("ui.total"), i18n.T("ui.recoverable"), disk.FormatBytes(item.TotalBytes(list)))
+		fmt.Fprintf(out, "\n%s %s: %s\n",
+			i18n.T("ui.total"), i18n.T("ui.recoverable"), disk.FormatBytes(total))
 		return nil
 	},
 }
 
-// cap1 capitalises the first rune of s. Used for column headers since the
-// i18n catalog stores lower-case labels.
 func cap1(s string) string {
 	if s == "" {
 		return s
@@ -50,7 +56,6 @@ func cap1(s string) string {
 	return string(r)
 }
 
-// truncate cuts s to n runes appending an ellipsis if it doesn't fit.
 func truncate(s string, n int) string {
 	r := []rune(s)
 	if len(r) <= n {
