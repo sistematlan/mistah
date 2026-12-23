@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>mistah — Open-Source CleanMyMac Alternative | Developer Disk Cleaner CLI for macOS, Windows &amp; Linux</title>
+<meta name="description" content="Free MIT open-source CleanMyMac alternative for macOS, Windows, and Linux. Reclaim 5 to 50+ GB of disk space by cleaning developer caches (Docker, npm, pnpm, uv, Cargo, Xcode DerivedData, Homebrew, JetBrains), Time Machine snapshots, iPhone backups, and app caches. Zero telemetry.">
+<meta name="theme-color" content="#0d2a1d">
+
+<!-- Canonical & Internationalization -->
+<link rel="canonical" href="https://mistah.sistematlan.com/en/">
+<link rel="alternate" hreflang="en" href="https://mistah.sistematlan.com/en/">
+<link rel="alternate" hreflang="es" href="https://mistah.sistematlan.com/">
+<link rel="alternate" hreflang="x-default" href="https://mistah.sistematlan.com/en/">
+
+<!-- Favicons / app icons -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mistah.sistematlan.com/en/">
+<meta property="og:title" content="mistah — Open-Source CleanMyMac Alternative (macOS, Windows &amp; Linux CLI)">
+<meta property="og:description" content="Auditable Go CLI that reclaims gigabytes: Docker, npm, Xcode DerivedData, Homebrew, JetBrains, Time Machine local snapshots, iPhone backups, and app caches. Zero telemetry, MIT licensed.">
+<meta property="og:image" content="https://mistah.sistematlan.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="mistah — 'he who sweeps' in Yucatec Maya. Open-source disk cleaner CLI for macOS, Windows, and Linux.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_MX">
+<meta property="og:site_name" content="mistah">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mistah — Open-Source CleanMyMac Alternative &amp; Dev Disk Cleaner CLI">
+<meta name="twitter:description" content="Reclaim 5 to 50+ GB on Mac, Windows, and Linux with zero telemetry and no background bloat. Cleans Docker, npm, Xcode, Time Machine, and apps. MIT.">
+<meta name="twitter:image" content="https://mistah.sistematlan.com/og-image.png">
+<meta name="twitter:image:alt" content="mistah — open-source disk cleaner CLI for macOS, Windows, and Linux.">
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "mistah",
+      "url": "https://mistah.sistematlan.com/en/",
+      "downloadUrl": "https://github.com/sistematlan/mistah/releases/latest",
+      "softwareVersion": "0.6.2",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS, Windows, Linux",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "description": "Free MIT open-source command-line alternative to CleanMyMac for macOS, Windows, and Linux. Safely reclaims gigabytes from developer caches (npm, pnpm, uv, Cargo, Docker, Xcode DerivedData, JetBrains, Homebrew), Time Machine snapshots, old iPhone backups, and application caches with zero telemetry.",
+      "author": {
+        "@type": "Organization",
+        "name": "Sistematlan",
+        "url": "https://sistematlan.com"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is mistah a free, open-source alternative to CleanMyMac and CleanMyMac CLI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. mistah is 100% free under the MIT license, with zero subscriptions, zero background menu-bar daemons consuming RAM, and zero telemetry. It runs natively on macOS, Windows, and Linux from a single auditable Go binary."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which developer caches and macOS System Data folders does mistah clean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "mistah detects and cleans npm, pnpm, npx, uv, Cargo, Homebrew caches, orphaned Docker/OrbStack images and build caches (never touching database volumes), Xcode DerivedData, Archives, iOS DeviceSupport, old JetBrains IDE versions, and hidden macOS Time Machine local snapshots."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will mistah log me out of browsers or delete saved passwords?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. mistah strictly targets cache directories and enforces unit tests guaranteeing browser cookies, active sessions, and keychains are never touched."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<style>
+  :root {
+    --bg: #0d2a1d;
+    --bg-2: #0a1f15;
+    --canvas: #f4ead0;
+    --canvas-2: #ede0bd;
+    --ink: #0d2a1d;
+    --ink-on-dark: #f4ead0;
+    --accent: #ff6b35;
+    --accent-2: #ffd23f;
+    --jade: #4dd99a;
+    --line: #1a3c2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--canvas); color: var(--ink); }
+  body {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  ::selection { background: var(--accent-2); color: var(--ink); }
+
+  .patch {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--ink);
+    color: var(--canvas);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    transform: rotate(-2deg);
+  }
+
+  nav {
+    border-bottom: 3px solid var(--ink);
+    padding: 16px 32px;
+    background: var(--canvas);
+    position: sticky; top: 0; z-index: 100;
+  }
+  nav .row { display: flex; justify-content: space-between; align-items: center; max-width: 1280px; margin: 0 auto; }
+  .brand {
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand .mark { background: var(--ink); color: var(--accent-2); padding: 2px 8px; border-radius: 2px; }
+  .nav-links { display: flex; gap: 8px; font-size: 14px; font-weight: 600; align-items: center; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: all .12s;
+  }
+  .nav-links a:hover { background: var(--ink); color: var(--canvas); }
+  .nav-links .lang-switch {
+    border: 2px solid var(--ink);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  .nav-links .star { background: var(--accent); color: var(--canvas); }
+  .nav-links .star:hover { background: var(--ink); }
+
+  .hero {
+    padding: 64px 32px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .hero-text .patch { margin-bottom: 24px; }
+  .hero-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    color: var(--ink);
+    opacity: 0.85;
+  }
+  h1 {
+    font-weight: 700;
+    font-size: clamp(52px, 6.8vw, 92px);
+    line-height: 0.92;
+    letter-spacing: -3px;
+    margin-bottom: 24px;
+  }
+  h1 .stripe {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--accent-2);
+    padding: 0 14px;
+    transform: rotate(-1deg);
+  }
+  .lede {
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 28px;
+    max-width: 560px;
+    font-weight: 500;
+  }
+  .lede strong { background: var(--accent-2); padding: 0 4px; }
+  .ctas { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 24px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: 3px solid var(--ink);
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: "Space Grotesk", sans-serif;
+  }
+  .btn-primary { background: var(--ink); color: var(--accent-2); }
+  .btn-primary:hover {
+    background: var(--accent);
+    color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .btn-ghost { background: var(--canvas); color: var(--ink); }
+  .btn-ghost:hover { background: var(--accent-2); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+
+  .broom-stage {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 480px;
+    justify-self: end;
+    background: var(--canvas-2);
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--accent);
+    overflow: hidden;
+    position: relative;
+  }
+  .broom-stage svg { display: block; width: 100%; height: 100%; }
+  .broom-stage .corner-label {
+    position: absolute;
+    top: 12px; left: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink);
+    background: var(--accent-2);
+    padding: 2px 8px;
+  }
+  .broom-stage .corner-label.right { left: auto; right: 12px; }
+
+  .marquee {
+    background: var(--ink);
+    color: var(--canvas);
+    padding: 16px 0;
+    overflow: hidden;
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 48px;
+    white-space: nowrap;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    animation: scroll 35s linear infinite;
+  }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-track .star { color: var(--accent-2); }
+  .marquee-track .item { display: flex; align-items: center; gap: 12px; }
+
+  section { padding: 80px 32px; max-width: 1280px; margin: 0 auto; }
+  h2 {
+    font-weight: 700;
+    font-size: clamp(38px, 5vw, 62px);
+    line-height: 0.95;
+    letter-spacing: -1.6px;
+    margin-bottom: 36px;
+  }
+  h2 .underline { background: var(--accent); padding: 0 8px; color: var(--canvas); }
+  h2 .gold { background: var(--accent-2); padding: 0 8px; color: var(--ink); }
+  .section-eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 12px;
+    opacity: .75;
+  }
+
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .level {
+    background: var(--canvas);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    padding: 32px;
+    margin-right: -3px;
+    transition: all .15s ease;
+    position: relative;
+  }
+  .level:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 var(--ink);
+    z-index: 2;
+  }
+  .level .badge {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--accent-2);
+    padding: 4px 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .level h3 { font-size: 36px; font-weight: 700; line-height: 1; margin-bottom: 8px; letter-spacing: -1px; }
+  .level .size { font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 16px; }
+  .level p { font-size: 15px; color: var(--ink); line-height: 1.5; }
+
+  .section-bg-jungle {
+    background: var(--bg);
+    color: var(--canvas);
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+  }
+  .section-bg-jungle .inner { max-width: 1280px; margin: 0 auto; padding: 80px 32px; }
+  .section-bg-jungle h2 { color: var(--canvas); }
+  .section-bg-jungle .section-eyebrow { color: var(--accent-2); opacity: 1; }
+
+  .terminal {
+    background: var(--bg-2);
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--accent-2);
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+  }
+  .terminal-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .terminal-title { margin-left: 12px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: rgba(244,234,208,0.7); }
+  .terminal-body {
+    padding: 24px 28px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(244,234,208,0.85);
+    overflow-x: auto;
+  }
+  .prompt { color: var(--jade); }
+  .cmd { color: var(--canvas); font-weight: 700; }
+  .highlight { color: var(--accent-2); }
+  .dim { color: rgba(244,234,208,0.5); }
+
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 32px; }
+  .feature {
+    background: var(--canvas);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    padding: 32px;
+    position: relative;
+    transition: all .15s ease;
+  }
+  .feature:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--accent); }
+  .feature .num {
+    position: absolute; top: -3px; right: -3px;
+    background: var(--accent); color: var(--canvas);
+    padding: 6px 12px;
+    font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 13px;
+  }
+  .feature h3 { font-size: 25px; font-weight: 700; margin-bottom: 10px; line-height: 1.1; }
+  .feature p { color: var(--ink); font-size: 15px; line-height: 1.5; }
+  .mono-inline {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    background: var(--ink);
+    color: var(--accent-2);
+    padding: 2px 6px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    background: var(--canvas);
+    margin-top: 16px;
+  }
+  .brutal-table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 15px; }
+  .brutal-table th, .brutal-table td {
+    padding: 16px 18px;
+    border-bottom: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+    text-align: left;
+  }
+  .brutal-table th {
+    background: var(--ink); color: var(--canvas);
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .brutal-table th.col-mistah { background: var(--accent); color: var(--canvas); }
+  .brutal-table td.col-mistah { background: var(--canvas-2); font-weight: 700; }
+
+  .cache-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cache-box { border: 3px solid var(--ink); background: var(--canvas-2); padding: 22px; }
+  .cache-box h3 { font-size: 20px; margin-bottom: 8px; }
+  .cache-box p { font-size: 14px; line-height: 1.55; }
+
+  .install-box {
+    background: var(--ink);
+    border: 3px solid var(--ink);
+    padding: 24px;
+    box-shadow: 8px 8px 0 var(--accent-2);
+    margin-top: 24px;
+  }
+  .install-box pre { font-family: "JetBrains Mono", monospace; font-size: 16px; color: var(--canvas); overflow-x: auto; }
+  .install-box pre .prompt-bg { color: var(--jade); }
+  .install-box pre .accent-bg { color: var(--accent-2); }
+  .install-box .copy-btn {
+    margin-top: 16px; background: var(--accent); color: var(--canvas); border: none;
+    padding: 8px 14px; font-family: "JetBrains Mono", monospace; font-size: 12px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+  }
+  .install-box .copy-btn:hover { background: var(--accent-2); color: var(--ink); }
+
+  .hero-install {
+    background: var(--ink); border: 3px solid var(--ink);
+    padding: 16px 20px; box-shadow: 6px 6px 0 var(--accent-2);
+    margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .hero-install pre { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--canvas); overflow-x: auto; margin: 0; }
+  .hero-install pre .prompt-bg { color: var(--jade); }
+  .hero-install pre .accent-bg { color: var(--accent-2); }
+  .hero-install .copy-btn {
+    background: var(--accent); color: var(--canvas); border: none;
+    padding: 6px 12px; font-family: "JetBrains Mono", monospace; font-size: 11px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; flex-shrink: 0;
+  }
+  .hero-install .copy-btn:hover { background: var(--accent-2); color: var(--ink); }
+
+  .etymology {
+    background: var(--ink); color: var(--canvas);
+    padding: 56px 48px; border: 3px solid var(--ink);
+    box-shadow: 12px 12px 0 var(--accent-2); margin-top: 32px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+  }
+  .etymology .word { font-weight: 700; font-size: clamp(56px, 8vw, 96px); line-height: 0.85; color: var(--accent-2); letter-spacing: -3px; }
+  .etymology .body { font-size: 18px; line-height: 1.6; }
+  .etymology .gloss strong { color: var(--accent-2); }
+  .etymology .ipa { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--jade); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+  footer { background: var(--ink); color: var(--canvas); padding: 32px; border-top: 3px solid var(--ink); }
+  footer .row { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+  footer a { color: var(--accent-2); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .bmc-link {
+    min-height: 40px; padding: 8px 14px; border: 2px solid var(--accent-2);
+    background: var(--accent-2); color: var(--ink);
+    display: inline-flex; align-items: center; gap: 7px; font-weight: 700;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  footer .bmc-link:hover { background: transparent; color: var(--accent-2); text-decoration: none; transform: translate(-2px, -2px); }
+
+  .support-note {
+    margin-top: 48px; padding: 28px 32px; background: var(--canvas-2);
+    border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--accent-2);
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .support-note p { font-size: 17px; line-height: 1.55; max-width: 680px; font-weight: 500; }
+  .support-note .btn-coffee { background: var(--accent-2); color: var(--ink); flex-shrink: 0; }
+  .support-note .btn-coffee:hover { background: var(--accent); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+
+  @media (max-width: 480px) {
+    nav { padding: 12px 16px; }
+    .nav-links { gap: 4px; font-size: 12px; }
+    .nav-links a { padding: 5px 6px; white-space: nowrap; }
+    .brand { font-size: 22px; }
+  }
+
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; }
+    .broom-stage { justify-self: stretch; max-width: 100%; }
+    .levels, .cache-grid { grid-template-columns: 1fr; }
+    .levels .level { margin-right: 0; margin-bottom: -3px; }
+    .features { grid-template-columns: 1fr; }
+    .etymology { grid-template-columns: 1fr; gap: 24px; padding: 32px; }
+    .hero-install { flex-direction: column; align-items: stretch; }
+    .hero-install pre { font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+    .support-note { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="row">
+    <a href="/en/" class="brand"><span class="mark">m</span>istah</a>
+    <div class="nav-links">
+      <a href="#how">how</a>
+      <a href="#devs">devs</a>
+      <a href="#compare">vs cleanmymac</a>
+      <a href="#install">install</a>
+      <a href="/" class="lang-switch" hreflang="es" title="Ver en Español">ES</a>
+      <a href="https://github.com/sistematlan/mistah" class="star">github ★</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-text">
+    <span class="patch">v0.6.2 · macOS + Windows + Linux · MIT open-source · zero telemetry</span>
+    <div class="hero-kicker">The open-source CleanMyMac alternative for your terminal</div>
+    <h1>
+      Your disk<br/>is dirty.<br/>
+      <span class="stripe">mistah</span> sweeps it.
+    </h1>
+    <p class="lede">
+      Reclaim 5 to 50+ GB of hidden bloat accumulated by your OS and developer tools —
+      <strong>Docker, npm, Xcode DerivedData, Homebrew, and JetBrains</strong> caches,
+      Time Machine local snapshots, old iPhone backups, and app caches.
+      <strong>Zero telemetry.</strong> Auditable Go code. Free forever.
+    </p>
+    <div class="ctas">
+      <a href="#install" class="btn btn-primary">INSTALL ↓</a>
+      <a href="https://github.com/sistematlan/mistah" class="btn btn-ghost">VIEW SOURCE →</a>
+    </div>
+    <div class="hero-install">
+      <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+    </div>
+  </div>
+
+  <div class="broom-stage" aria-hidden="true">
+    <span class="corner-label">live</span>
+    <span class="corner-label right">[sweeping...]</span>
+    <svg id="broom-svg" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
+      <g id="trash-pile">
+        <rect class="trash" x="120" y="360" width="14" height="14" fill="#ff6b35" transform="rotate(15 127 367)"/>
+        <rect class="trash" x="148" y="368" width="10" height="10" fill="#4dd99a" transform="rotate(-12 153 373)"/>
+        <rect class="trash" x="170" y="358" width="16" height="16" fill="#0d2a1d" transform="rotate(8 178 366)"/>
+        <rect class="trash" x="200" y="370" width="11" height="11" fill="#ff6b35" transform="rotate(-20 205 375)"/>
+        <rect class="trash" x="225" y="362" width="13" height="13" fill="#ffd23f" transform="rotate(15 231 368)"/>
+        <rect class="trash" x="252" y="370" width="9" height="9" fill="#0d2a1d" transform="rotate(-8 256 374)"/>
+        <rect class="trash" x="275" y="364" width="12" height="12" fill="#4dd99a" transform="rotate(20 281 370)"/>
+        <rect class="trash" x="305" y="368" width="14" height="14" fill="#ff6b35" transform="rotate(-15 312 375)"/>
+        <rect class="trash" x="335" y="360" width="10" height="10" fill="#ffd23f" transform="rotate(10 340 365)"/>
+        <rect class="trash" x="358" y="370" width="11" height="11" fill="#0d2a1d" transform="rotate(-22 363 375)"/>
+      </g>
+      <line x1="80" y1="385" x2="400" y2="385" stroke="#0d2a1d" stroke-width="3"/>
+      <line x1="80" y1="385" x2="400" y2="385" stroke="#0d2a1d" stroke-width="2" stroke-dasharray="4 6" opacity="0.4" transform="translate(0 6)"/>
+      <g id="dust-container"></g>
+      <g id="broom">
+        <g id="broom-inner">
+          <rect x="-6" y="0" width="12" height="244" fill="#0d2a1d"/>
+          <rect x="-2" y="20" width="4" height="200" fill="#ff6b35"/>
+          <g id="bristles" transform="translate(0 240)">
+            <rect x="-36" y="0" width="72" height="16" fill="#0d2a1d"/>
+            <rect x="-34" y="9" width="68" height="3" fill="#4dd99a"/>
+            <g class="bristle-strand">
+              <line x1="-32" y1="16" x2="-36" y2="62" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-25" y1="16" x2="-27" y2="64" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-18" y1="16" x2="-19" y2="66" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-11" y1="16" x2="-11" y2="67" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+              <line x1="-4" y1="16" x2="-3" y2="68" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
+              <line x1="3" y1="16" x2="4" y2="68" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+              <line x1="10" y1="16" x2="12" y2="67" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
+              <line x1="17" y1="16" x2="20" y2="66" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="16" x2="28" y2="64" stroke="#ff6b35" stroke-width="3" stroke-linecap="round"/>
+              <line x1="31" y1="16" x2="36" y2="62" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="item"><span class="star">★</span> free cleanmymac alternative</span>
+    <span class="item"><span class="star">★</span> zero telemetry · no background daemons</span>
+    <span class="item"><span class="star">★</span> auditable Go binary</span>
+    <span class="item"><span class="star">★</span> MIT license</span>
+    <span class="item"><span class="star">★</span> macOS + Windows + Linux</span>
+    <span class="item"><span class="star">★</span> bilingual en / es</span>
+    <span class="item"><span class="star">★</span> free cleanmymac alternative</span>
+    <span class="item"><span class="star">★</span> zero telemetry · no background daemons</span>
+    <span class="item"><span class="star">★</span> auditable Go binary</span>
+    <span class="item"><span class="star">★</span> MIT license</span>
+    <span class="item"><span class="star">★</span> macOS + Windows + Linux</span>
+    <span class="item"><span class="star">★</span> bilingual en / es</span>
+  </div>
+</div>
+
+<section id="how">
+  <div class="section-eyebrow">how does it work?</div>
+  <h2>Three levels. <span class="underline">One decision.</span></h2>
+  <div class="levels">
+    <div class="level">
+      <span class="badge">01 · LIGHT</span>
+      <h3>Light</h3>
+      <div class="size">~5 GB</div>
+      <p>Everyday junk: app caches (Spotify, Slack, Discord, Zoom, Figma, browsers), Trash/Recycle Bin, thumbnails, macOS Mail attachments, and safe package-manager caches.</p>
+    </div>
+    <div class="level">
+      <span class="badge">02 · STANDARD</span>
+      <h3>Standard</h3>
+      <div class="size">~20 GB</div>
+      <p>Everything above + macOS Time Machine local snapshots ("System Data"), system logs, and crash reports. For developers: Docker/OrbStack build caches, Xcode DerivedData, and old JetBrains versions.</p>
+    </div>
+    <div class="level">
+      <span class="badge">03 · DEEP</span>
+      <h3>Deep</h3>
+      <div class="size">~50 GB</div>
+      <p>Everything + old iPhone/iPad backups, orphaned app data, extracted installers (<code>.dmg</code>/<code>.pkg</code>/<code>.sql</code>), and large forgotten files in Downloads — prompting item by item.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-bg-jungle">
+  <div class="inner">
+    <div class="section-eyebrow">in action</div>
+    <h2><span class="gold">One command</span> + the wizard.</h2>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="terminal-title">~ mistah</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt">$</span> <span class="cmd">mistah</span></div>
+        <br/>
+        <div class="dim">  mistah v0.6.2</div>
+        <div class="dim">  ─────────────</div>
+        <div class="dim">  Clean your machine, the open-source way.</div>
+        <br/>
+        <div class="dim"><span class="highlight">⠋</span> Scanning your disk...</div>
+        <div>Choose a cleanup depth:</div>
+        <br/>
+        <div>  1) <span class="cmd">Light</span>      <span class="highlight">5.1 GB</span>  — app caches, npm/uv/brew, Trash</div>
+        <div>  2) <span class="cmd">Standard</span>   <span class="highlight">21.3 GB</span> — + Time Machine snapshots, Docker, Xcode</div>
+        <div>  3) <span class="cmd">Deep</span>       <span class="highlight">48.7 GB</span> — + iPhone backups, Downloads, orphans</div>
+        <div>  4) Cancel</div>
+        <br/>
+        <div><span class="prompt">Choice [1-4]:</span> <span class="cmd">2</span></div>
+        <br/>
+        <div>  Level: <span class="cmd">Standard</span> · 27 items · <span class="highlight">21.3 GB</span></div>
+        <div><span class="prompt">Proceed? [y/N]</span> <span class="cmd">y</span></div>
+        <br/>
+        <div class="dim">emptying trash ... ok</div>
+        <div class="dim">clearing npm, pnpm, and uv caches ... ok</div>
+        <div class="dim">releasing Time Machine local snapshots ... ok</div>
+        <div class="dim">pruning Docker build layers (volumes untouched) ... ok</div>
+        <br/>
+        <div>Summary: <span class="highlight">27 removed</span>, 0 failed</div>
+        <div>Space reclaimed: <span class="highlight">21.3 GB</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="devs">
+  <div class="section-eyebrow">built for developers &amp; power users</div>
+  <h2>What's eating your <span class="gold">"System Data"</span>?</h2>
+  <div class="cache-grid">
+    <div class="cache-box">
+      <h3>📦 Package Managers &amp; Toolchains</h3>
+      <p>Downloaded package caches across <span class="mono-inline">npm</span>, <span class="mono-inline">pnpm</span>, <span class="mono-inline">npx</span>, <span class="mono-inline">uv</span>, <span class="mono-inline">pip</span>, <span class="mono-inline">Cargo</span> (Rust), <span class="mono-inline">Homebrew</span>, and stale project artifacts.</p>
+    </div>
+    <div class="cache-box">
+      <h3>🐳 Containers &amp; Heavy IDEs</h3>
+      <p>Dangling images and builder caches in <span class="mono-inline">Docker / OrbStack</span> (<strong>never</strong> passes <code>--volumes</code>, keeping local databases safe), <span class="mono-inline">Xcode DerivedData</span>, <span class="mono-inline">Archives</span>, <span class="mono-inline">iOS DeviceSupport</span>, and old <span class="mono-inline">JetBrains</span> directories.</p>
+    </div>
+    <div class="cache-box">
+      <h3>🍏 OS Snapshots &amp; Apps</h3>
+      <p>Hidden macOS <span class="mono-inline">Time Machine</span> snapshots, stale iPhone backups (<span class="mono-inline">MobileSync</span>), browser caches in <span class="mono-inline">Chrome / Safari / Firefox</span> (preserving cookies and logins), Slack, Spotify, Discord, Teams, and Zoom.</p>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="section-eyebrow">honest comparison</div>
+  <h2>mistah vs <span class="underline">CleanMyMac</span> &amp; BleachBit</h2>
+  <div class="table-wrap">
+    <table class="brutal-table">
+      <thead>
+        <tr>
+          <th>Criteria</th>
+          <th class="col-mistah">mistah CLI</th>
+          <th>CleanMyMac (GUI / CLI)</th>
+          <th>BleachBit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Price &amp; License</td>
+          <td class="col-mistah">$0 · MIT Open-Source</td>
+          <td>Paid subscription / Proprietary</td>
+          <td>$0 · GPLv3 Open-Source</td>
+        </tr>
+        <tr>
+          <td>OS Support</td>
+          <td class="col-mistah">macOS, Windows &amp; Linux</td>
+          <td>macOS only</td>
+          <td>Windows &amp; Linux (limited macOS)</td>
+        </tr>
+        <tr>
+          <td>Telemetry &amp; Background Agents</td>
+          <td class="col-mistah">Zero telemetry · 0 MB idle RAM</td>
+          <td>Proprietary analytics + background daemons</td>
+          <td>No telemetry</td>
+        </tr>
+        <tr>
+          <td>Modern Developer Caches</td>
+          <td class="col-mistah">Docker, uv, pnpm, npm, Cargo, Xcode, JetBrains</td>
+          <td>Yes (macOS focused)</td>
+          <td>Basic (OS &amp; browser focused)</td>
+        </tr>
+        <tr>
+          <td>Session &amp; DB Volume Safety</td>
+          <td class="col-mistah">Enforced by automated unit tests</td>
+          <td>Configurable</td>
+          <td>Easy to wipe browser cookies by mistake</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="why">
+  <div class="section-eyebrow">why it's different</div>
+  <h2>No magic.<br/>Just <span class="underline">code.</span></h2>
+  <div class="features">
+    <div class="feature">
+      <span class="num">01</span>
+      <h3>Zero telemetry, zero daemons</h3>
+      <p>No phone-home servers, no analytics SDKs, and no menu-bar helper eating RAM while you work. Audit the Go source or build from source with <span class="mono-inline">go install</span>.</p>
+    </div>
+    <div class="feature">
+      <span class="num">02</span>
+      <h3>Never touches passwords or logins</h3>
+      <p>Only clears browser <em>caches</em> — never cookies, keychains, or active sessions. You stay signed in everywhere, enforced by regression tests in <span class="mono-inline">internal/</span>.</p>
+    </div>
+    <div class="feature">
+      <span class="num">03</span>
+      <h3>Explicit dry-run &amp; confirmation</h3>
+      <p>Inspect everything non-destructively with <span class="mono-inline">mistah scan</span> or <span class="mono-inline">mistah clean --dry-run</span> before deleting a single byte. Quit anytime with <span class="mono-inline">q</span>.</p>
+    </div>
+    <div class="feature">
+      <span class="num">04</span>
+      <h3>One tool across every machine</h3>
+      <p>Same muscle memory on your work MacBook, Windows workstation, or Linux homelab server. Auto-detects English and Spanish offline.</p>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="section-eyebrow">install</div>
+  <h2>One <span class="gold">line</span>.</h2>
+  <p style="font-size:15px; margin-bottom:8px; font-weight:500;">
+    macOS with Homebrew? <span class="mono-inline">brew tap sistematlan/tools &amp;&amp; brew install mistah</span> — auto-updated on every release.
+  </p>
+  <p style="font-size:18px; max-width:620px; margin-bottom:8px; margin-top:20px; font-weight:500;">
+    Or run the universal POSIX installer (macOS, Linux, and WSL):
+  </p>
+  <div class="install-box">
+    <pre><span class="prompt-bg">$</span> curl -fsSL <span class="accent-bg">https://mistah.sistematlan.com/install.sh</span> | sh</pre>
+    <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://mistah.sistematlan.com/install.sh | sh'); this.textContent='COPIED ✓'; setTimeout(() => this.textContent='COPY', 2000)">COPY</button>
+  </div>
+  <p style="font-size:15px; margin-top:16px; font-weight:500;">
+    Windows? <span class="mono-inline">scoop bucket add sistematlan https://github.com/sistematlan/scoop-bucket &amp;&amp; scoop install mistah</span> — or grab the standalone <span class="mono-inline">.zip</span> from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a>.
+  </p>
+  <p style="font-size:15px; margin-top:8px; font-weight:500;">
+    Linux packages (<span class="mono-inline">.deb</span> / <span class="mono-inline">.rpm</span>) or Go toolchain? Download from <a href="https://github.com/sistematlan/mistah/releases/latest" style="text-decoration:underline; color:var(--ink); font-weight:700;">GitHub Releases</a> or build directly via <span class="mono-inline">go install github.com/sistematlan/mistah@latest</span>.
+  </p>
+  <div class="support-note">
+    <p>mistah is free, ad-free, and telemetry-free — we don't sell your data because we never collect it. If it freed up gigabytes for you, buy us a coffee or check out <a href="https://damp.sistematlan.com/en/" style="color:var(--ink); font-weight:700; text-decoration:underline;">DAMP</a> (our low-RAM Docker local dev platform).</p>
+    <a href="https://buymeacoffee.com/sistematlan" class="btn btn-coffee" target="_blank" rel="noopener noreferrer sponsored">☕ BUY US A COFFEE</a>
+  </div>
+</section>
+
+<section id="name">
+  <div class="section-eyebrow">the name</div>
+  <h2>Why <span class="gold">mistah?</span></h2>
+  <div class="etymology">
+    <div class="word">mis<br/>·tah</div>
+    <div class="body">
+      <div class="ipa">/mees-TAH/ · YUCATEC MAYA</div>
+      <p class="gloss"><strong>"he who sweeps"</strong>, from the verb <span class="mono">mis</span> (to sweep).</p>
+      <br/>
+      <p>A tool named after the action it performs — not what it is.<br/>
+      A living language spoken today by ~800,000 people across the Yucatán Peninsula.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="row">
+    <div>© sistematlan · MIT · built with ❤ in Mexico</div>
+    <div>
+      <a href="https://github.com/sistematlan/mistah">github</a> ·
+      <a href="https://github.com/sistematlan/mistah/issues">issues</a> ·
+      <a href="https://damp.sistematlan.com/en/">DAMP DevTools</a> ·
+      <a href="/" hreflang="es">Español</a> ·
+      <a href="https://buymeacoffee.com/sistematlan" class="bmc-link" target="_blank" rel="noopener noreferrer sponsored" aria-label="Support Sistematlan on Buy Me a Coffee">☕ buy us a coffee</a> ·
+      <a href="https://sistematlan.com">sistematlan.com</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener("DOMContentLoaded", function () {
+    if (typeof gsap === "undefined") return;
+
+    const dustContainer = document.getElementById("dust-container");
+    const broomEl = document.getElementById("broom");
+    const broomInner = document.getElementById("broom-inner");
+    const trash = gsap.utils.toArray(".trash");
+
+    const SWEEP_FROM_X = 380;
+    const SWEEP_TO_X = 100;
+    const BROOM_Y = 75;
+
+    function resetStage() {
+      gsap.set(broomEl, { x: SWEEP_FROM_X, y: BROOM_Y });
+      gsap.set(broomInner, { rotation: -6, transformOrigin: "0% 0%" });
+      gsap.set(trash, { opacity: 1, scale: 1, y: 0 });
+      trash.forEach((t) => t.removeAttribute("data-cleaned"));
+    }
+
+    function spawnDust(x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const ns = "http://www.w3.org/2000/svg";
+        const dot = document.createElementNS(ns, "rect");
+        const size = gsap.utils.random(4, 8);
+        const cx = x + gsap.utils.random(-25, 25);
+        dot.setAttribute("x", cx);
+        dot.setAttribute("y", y);
+        dot.setAttribute("width", size);
+        dot.setAttribute("height", size);
+        dot.setAttribute("fill", gsap.utils.random(["#ff6b35", "#ffd23f", "#4dd99a", "#0d2a1d"]));
+        dot.setAttribute("opacity", "0.85");
+        dot.setAttribute("transform", `rotate(${gsap.utils.random(-30, 30)} ${cx + size / 2} ${y + size / 2})`);
+        dustContainer.appendChild(dot);
+
+        gsap.to(dot, {
+          attr: { x: cx + gsap.utils.random(-60, 60), y: y - gsap.utils.random(80, 160) },
+          opacity: 0,
+          duration: gsap.utils.random(0.9, 1.6),
+          ease: "power1.out",
+          onComplete: () => dot.remove(),
+        });
+      }
+    }
+
+    function sweep() {
+      resetStage();
+      const tl = gsap.timeline({ onComplete: sweep });
+      tl.to({}, { duration: 0.4 });
+      tl.to(broomEl, {
+        x: SWEEP_TO_X,
+        duration: 3.0,
+        ease: "power1.inOut",
+        onUpdate: function () {
+          const tipX = gsap.getProperty(broomEl, "x");
+          if (Math.random() < 0.32) spawnDust(tipX, 360, 3);
+          trash.forEach((t) => {
+            if (t.getAttribute("data-cleaned") === "1") return;
+            const bbox = t.getBBox();
+            if (tipX < bbox.x + bbox.width / 2 + 12) {
+              t.setAttribute("data-cleaned", "1");
+              gsap.to(t, { opacity: 0, scale: 0.4, y: -30, duration: 0.5, ease: "power2.in", transformOrigin: "center" });
+            }
+          });
+        },
+      }, 0.4);
+      tl.to(broomInner, { rotation: -2, yoyo: true, repeat: 7, duration: 0.22, ease: "sine.inOut", transformOrigin: "0% 0%" }, 0.4);
+      tl.to({}, { duration: 0.6 });
+    }
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      sweep();
+      return () => gsap.killTweensOf([broomEl, broomInner, trash]);
+    });
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      resetStage();
+      return () => {};
+    });
+  });
+</script>
+
+</body>
+</html>
