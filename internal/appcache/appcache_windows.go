@@ -124,6 +124,52 @@ func platformEntries() []entry {
 			subLabel:    "Cache",
 			relPath:     "AppData/Roaming/Claude/Cache",
 		},
+
+		// Creative, Video & Gaming launchers — major multi-GB caches on Windows PCs.
+		{
+			bundleID:    "com.adobe.mediacache",
+			displayName: "Adobe Media Cache",
+			relPath:     "AppData/Roaming/Adobe/Common/Media Cache Files",
+		},
+		{
+			bundleID:    "com.adobe.mediacache",
+			displayName: "Adobe Media Cache",
+			subLabel:    "Database",
+			relPath:     "AppData/Roaming/Adobe/Common/Media Cache",
+		},
+		{
+			bundleID:    "com.valvesoftware.steam",
+			displayName: "Steam",
+			subLabel:    "Web Cache",
+			relPath:     "AppData/Local/Steam/htmlcache",
+		},
+		{
+			bundleID:    "com.epicgames.launcher",
+			displayName: "Epic Games Launcher",
+			subLabel:    "Web Cache",
+			relPath:     "AppData/Local/EpicGamesLauncher/Saved/webcache_4430",
+		},
+		{
+			bundleID:    "com.lemon.capcut",
+			displayName: "CapCut",
+			relPath:     "AppData/Local/CapCut/User Data/Cache",
+		},
+		{
+			bundleID:    "com.obsproject.obs-studio",
+			displayName: "OBS Studio",
+			subLabel:    "Browser Cache",
+			relPath:     "AppData/Roaming/obs-studio/plugin_config/obs-browser/Cache",
+		},
+		{
+			bundleID:    "com.canva.CanvaDesktop",
+			displayName: "Canva",
+			relPath:     "AppData/Roaming/Canva/Cache",
+		},
+		{
+			bundleID:    "com.postmanlabs.mac",
+			displayName: "Postman",
+			relPath:     "AppData/Roaming/Postman/Cache",
+		},
 	}
 }
 

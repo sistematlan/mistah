@@ -2,6 +2,7 @@ package wizard
 
 import (
 	"os"
+	"runtime"
 
 	"github.com/sistematlan/mistah/internal/inventory"
 	"github.com/sistematlan/mistah/internal/item"
@@ -168,6 +169,20 @@ func ComputeTotals(inv Inventory) LevelTotals {
 		Light:    item.TotalBytes(PlanFor(LevelLight, inv)),
 		Standard: item.TotalBytes(PlanFor(LevelStandard, inv)),
 		Deep:     item.TotalBytes(PlanFor(LevelDeep, inv)),
+	}
+}
+
+// LevelDescKey returns the OS-appropriate i18n description key for a preset level
+// so Windows and Linux users see native platform terminology instead of macOS-only terms.
+func LevelDescKey(l Level) string {
+	base := "wizard.level." + l.String() + ".desc"
+	switch runtime.GOOS {
+	case "windows":
+		return base + ".windows"
+	case "linux":
+		return base + ".linux"
+	default:
+		return base
 	}
 }
 

@@ -116,7 +116,8 @@ la primera vez; puedes revisar el código fuente antes de confiar en él).
 ## Uso rápido
 
 ```sh
-mistah                          # wizard guiado con tres niveles
+mistah                          # interfaz interactiva pantalla completa (teclado + mouse, temas Tropical / Turbo Pascal)
+mistah --classic                # asistente clásico línea por línea en texto plano
 mistah scan                     # escaneo informativo por categoría, no borra nada
 mistah scan --json              # salida JSON estructurada (disponible en todos los comandos)
 mistah projects                 # analiza repos git y peso de node_modules/artefactos
@@ -125,9 +126,14 @@ mistah clean --include-projects # incluye node_modules/build de proyectos inacti
 mistah clean                    # interactivo, ítem por ítem
 mistah clean --include-system   # también papelera/Recycle Bin, cachés de apps, snapshots, logs
 mistah clean --all              # todas las categorías (= wizard Profundo)
-mistah --help                   # ayuda completa
-mistah --advanced --help        # mostrar todos los comandos avanzados
+mistah update                   # busca versión nueva y actualiza vía Homebrew, Scoop o binario SHA-256
+mistah update --check           # solo consulta si hay actualización disponible (sin instalar)
+mistah shortcut                 # instala el ícono de Mistah (Spotlight/Launchpad en Mac, Menú Inicio en Windows, App Grid en Linux)
+mistah shortcut --remove        # elimina el ícono de acceso directo
+mistah --help                   # ayuda completa (bilingüe automática ES / EN)
 ```
+
+> **En Windows:** `mistah.exe` incluye el ícono de la escoba embebido de fábrica y puedes abrirlo con **doble clic directo** desde el Explorador de Archivos (o agregarlo al Menú Inicio con `mistah shortcut` o la tecla `I`).
 
 ### Niveles del wizard
 
@@ -148,14 +154,15 @@ ajusta lo que muestra. Un usuario sin entorno de dev nunca ve "Docker prune".
 |---|---|---|---|
 | 🗑️ Papelera | `~/.Trash` (vaciado, no borra la carpeta) | Recycle Bin (vía `SHEmptyRecycleBinW`) | `~/.local/share/Trash` (spec freedesktop.org) |
 | 📱 Backups de iPhone/iPad | `MobileSync/Backup` — suelen ser 4-15 GB cada uno | Igual, bajo la ruta de iTunes/Apple Devices | *(sin cliente oficial; sin equivalente)* |
-| 🎵 Cachés de apps | Spotify, Slack, Discord, Telegram, Zoom, Teams, Notion, Figma | Igual (rutas `%LOCALAPPDATA%`/`%APPDATA%`) | Igual (rutas `~/.cache`/`~/.config`) |
+| 🎵 Cachés de apps y creadores | Spotify, Slack, Discord, Telegram, Zoom, Teams, Notion, Figma, Adobe Media Cache, Steam, Canva, Postman | Igual + Epic Games Launcher, CapCut, OBS Studio | Igual + cachés aisladas de apps **Flatpak** (`~/.var/app/*/cache`) |
 | 🌐 Cachés de navegadores | Chrome, Safari, Firefox, Brave, Edge | Chrome, Edge, Brave | Chrome, Chromium, Brave, Edge |
+| 🎮 Cachés gráficos (GPU Shaders) | — | DirectX (`D3DSCache`), NVIDIA (`DXCache`/`GLCache`), AMD Radeon | Mesa / Vulkan (`mesa_shader_cache`), NVIDIA (`~/.nv`) |
 | ⏱️ Snapshots de Time Machine | snapshots locales que macOS retiene | *(sin equivalente; VSS requiere admin)* | *(sin equivalente; btrfs/LVM son admin-managed)* |
 | 📨 Adjuntos de Mail | descargas que Mail.app vuelve a bajar | *(sin equivalente directo con Outlook aún)* | *(sin app de correo estándar)* |
 | 💬 Adjuntos de iMessage | fotos/videos de chats >6 meses | *(iMessage no existe fuera de Apple)* | *(iMessage no existe fuera de Apple)* |
 | 🖼️ Miniaturas | caché de QuickLook | `thumbcache_*.db` del Explorador | `~/.cache/thumbnails` (GNOME/KDE) |
 | 📦 Actualizaciones iOS (.ipsw) | firmware que Apple re-sirve | Igual | *(sin cliente oficial; sin equivalente)* |
-| 📋 Logs y crash reports | logs viejos + reportes >30 días | *(sin detector dedicado; ver BACKLOG.md)* | *(sin detector dedicado; varía mucho por distro)* |
+| 📋 Logs y crash reports | logs viejos + reportes >30 días | Volcados `CrashDumps` y archivos de Windows Error Reporting (`WER`) | *(varía por distro)* |
 | 🧹 Archivos temporales | — | `%TEMP%` (>7 días) | `/tmp`, solo archivos propios (>7 días) |
 | 📇 Apps instaladas | bundles `.app` | Registro de Windows (`Uninstall`) | archivos `.desktop` (freedesktop.org) |
 

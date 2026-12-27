@@ -8,6 +8,7 @@ import (
 	"github.com/sistematlan/mistah/internal/disk"
 	"github.com/sistematlan/mistah/internal/i18n"
 	"github.com/sistematlan/mistah/internal/item"
+	"github.com/sistematlan/mistah/internal/tui"
 	"github.com/sistematlan/mistah/internal/wizard"
 	"github.com/spf13/cobra"
 )
@@ -17,6 +18,7 @@ var (
 	flagLang     string
 	flagAdvanced bool
 	flagJSON     bool
+	flagClassic  bool
 )
 
 var buildInfo struct {
@@ -72,6 +74,9 @@ var rootCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if flagJSON {
 			return scanCmd.RunE(cmd, args)
+		}
+		if !flagClassic && tui.IsInteractiveTTY(os.Stdin, os.Stdout) {
+			return tui.Run(buildInfo.version)
 		}
 		return wizard.Run(os.Stdin, cmd.OutOrStdout())
 	},
@@ -135,5 +140,9 @@ func init() {
 		"Muestra detalles técnicos y rutas completas (developer mode).")
 	rootCmd.PersistentFlags().BoolVar(&flagJSON, "json", false,
 		"Emite salida estructurada en JSON (scripting / CI).")
+	rootCmd.PersistentFlags().BoolVar(&flagClassic, "classic", false,
+		"Usa el asistente clásico en texto plano en lugar de pantalla completa.")
+	// Allow Windows users to double-click mistah.exe directly in Explorer to open the full-screen TUI.
+	cobra.MousetrapHelpText = ""
 	rootCmd.AddCommand(versionCmd)
 }

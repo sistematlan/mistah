@@ -51,6 +51,8 @@ func localizeCLI(root *cobra.Command) {
 	downloadsCmd.Short = i18n.T("cli.downloads.short")
 	projectsCmd.Short = i18n.T("cli.projects.short")
 	appsCmd.Short = i18n.T("cli.apps.short")
+	updateCmd.Short = i18n.T("cli.update.short")
+	shortcutCmd.Short = i18n.T("cli.shortcut.short")
 	cleanCmd.Short = i18n.T("cli.clean.short")
 	cleanCmd.Long = i18n.T("cli.clean.long")
 	cleanCmd.Example = i18n.T("cli.clean.examples")
@@ -68,8 +70,15 @@ func localizeCLI(root *cobra.Command) {
 	setFlagUsage(root.PersistentFlags(), "lang", "cli.flag.lang")
 	setFlagUsage(root.PersistentFlags(), "advanced", "cli.flag.advanced")
 	setFlagUsage(root.PersistentFlags(), "json", "cli.flag.json")
+	setFlagUsage(root.PersistentFlags(), "classic", "cli.flag.classic")
 
 	setFlagUsage(projectsCmd.Flags(), "path", "cli.flag.projects.path")
+
+	setFlagUsage(updateCmd.Flags(), "check", "cli.flag.update.check")
+	setFlagUsage(updateCmd.Flags(), "yes", "cli.flag.update.yes")
+
+	setFlagUsage(shortcutCmd.Flags(), "remove", "cli.flag.shortcut.remove")
+	setFlagUsage(shortcutCmd.Flags(), "desktop", "cli.flag.shortcut.desktop")
 
 	setFlagUsage(cleanCmd.Flags(), "dry-run", "cli.flag.clean.dry-run")
 	setFlagUsage(cleanCmd.Flags(), "yes", "cli.flag.clean.yes")

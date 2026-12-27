@@ -151,6 +151,37 @@ func platformEntries() []entry {
 			displayName: "Claude Desktop",
 			relPath:     "Library/Caches/com.anthropic.claudefordesktop",
 		},
+
+		// Creative, Video & Gaming — major multi-GB caches on creator Macs.
+		{
+			bundleID:    "com.adobe.mediacache",
+			displayName: "Adobe Media Cache",
+			relPath:     "Library/Application Support/Adobe/Common/Media Cache Files",
+		},
+		{
+			bundleID:    "com.adobe.mediacache",
+			displayName: "Adobe Media Cache",
+			subLabel:    "Database",
+			relPath:     "Library/Application Support/Adobe/Common/Media Cache",
+		},
+		{
+			bundleID:    "com.valvesoftware.steam",
+			displayName: "Steam",
+			subLabel:    "HTTP Cache",
+			relPath:     "Library/Application Support/Steam/appcache/httpcache",
+		},
+		{
+			bundleID:    "com.canva.CanvaDesktop",
+			displayName: "Canva",
+			subLabel:    "Cache",
+			relPath:     "Library/Application Support/Canva/Cache",
+		},
+		{
+			bundleID:    "com.postmanlabs.mac",
+			displayName: "Postman",
+			subLabel:    "Cache",
+			relPath:     "Library/Application Support/Postman/Cache",
+		},
 	}
 }
 

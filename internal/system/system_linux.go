@@ -40,6 +40,8 @@ func ScanHome(home string) []item.Item {
 	if it, ok := thumbnailCache(home); ok {
 		items = append(items, it)
 	}
+	items = append(items, scanLinuxShaderCaches(home)...)
+	items = append(items, scanFlatpakCaches(home)...)
 	return items
 }
 
@@ -125,6 +127,7 @@ func scanTmpFiles() []item.Item {
 	}
 	return []item.Item{{
 		Name:       "Archivos temporales",
+		NameKey:    "system.temp.name",
 		Tool:       "temp",
 		Path:       "/tmp",
 		Bytes:      bytes,
@@ -191,6 +194,7 @@ func thumbnailCache(home string) (item.Item, bool) {
 	}
 	return item.Item{
 		Name:      "Miniaturas",
+		NameKey:   "system.thumbcache.name",
 		Tool:      "thumbcache",
 		Path:      path,
 		Bytes:     bytes,
@@ -199,6 +203,74 @@ func thumbnailCache(home string) (item.Item, bool) {
 		Detail:    "caché de miniaturas; el gestor de archivos la regenera al navegar",
 		DetailKey: "system.thumbcache.detail",
 	}, true
+}
+
+const minLinuxSystemCacheBytes int64 = 10 * 1024 * 1024 // 10 MB
+
+// scanLinuxShaderCaches detects Mesa/Vulkan and NVIDIA compiled shader caches.
+func scanLinuxShaderCaches(home string) []item.Item {
+	targets := []struct {
+		vendor string
+		rel    string
+	}{
+		{"Mesa", filepath.Join(".cache", "mesa_shader_cache")},
+		{"Mesa DB", filepath.Join(".cache", "mesa_shader_cache_db")},
+		{"NVIDIA Compute", filepath.Join(".nv", "ComputeCache")},
+		{"NVIDIA GL", filepath.Join(".nv", "GLCache")},
+	}
+	var out []item.Item
+	for _, t := range targets {
+		p := filepath.Join(home, t.rel)
+		sz, _ := disk.DirSize(p)
+		if sz < minLinuxSystemCacheBytes {
+			continue
+		}
+		out = append(out, item.Item{
+			Name:       t.vendor + " shader cache",
+			NameKey:    "system.shader-cache.name",
+			NameArgs:   []any{t.vendor},
+			Tool:       "shader-cache",
+			Path:       p,
+			Bytes:      sz,
+			Category:   item.CategorySystem,
+			Risk:       item.RiskSafe,
+			DetailKey:  "system.shader-cache.detail",
+			DetailArgs: []any{t.vendor},
+		})
+	}
+	return out
+}
+
+// scanFlatpakCaches inspects sandboxed Flatpak XDG_CACHE_HOME folders
+// (~/.var/app/<app-id>/cache), leaving config/ and data/ untouched.
+func scanFlatpakCaches(home string) []item.Item {
+	appRoot := filepath.Join(home, ".var", "app")
+	entries, err := os.ReadDir(appRoot)
+	if err != nil {
+		return nil
+	}
+	var out []item.Item
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		cacheDir := filepath.Join(appRoot, e.Name(), "cache")
+		sz, _ := disk.DirSize(cacheDir)
+		if sz < minLinuxSystemCacheBytes {
+			continue
+		}
+		out = append(out, item.Item{
+			Name:       "Flatpak (" + e.Name() + ")",
+			Tool:       "flatpak-cache",
+			Path:       cacheDir,
+			Bytes:      sz,
+			Category:   item.CategorySystem,
+			Risk:       item.RiskSafe,
+			DetailKey:  "system.flatpak-cache.detail",
+			DetailArgs: []any{e.Name()},
+		})
+	}
+	return out
 }
 
 // ownedByUID reports whether info's underlying syscall stat shows uid

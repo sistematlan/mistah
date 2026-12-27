@@ -153,15 +153,15 @@ func readLevelChoice(scanner *bufio.Scanner, out io.Writer, totals LevelTotals) 
 	fmt.Fprintf(out, "  1) %-12s %-10s — %s\n",
 		i18n.T("wizard.level.light.name"),
 		disk.FormatBytes(totals.Light),
-		i18n.T("wizard.level.light.desc"))
+		i18n.T(LevelDescKey(LevelLight)))
 	fmt.Fprintf(out, "  2) %-12s %-10s — %s\n",
 		i18n.T("wizard.level.standard.name"),
 		disk.FormatBytes(totals.Standard),
-		i18n.T("wizard.level.standard.desc"))
+		i18n.T(LevelDescKey(LevelStandard)))
 	fmt.Fprintf(out, "  3) %-12s %-10s — %s\n",
 		i18n.T("wizard.level.deep.name"),
 		disk.FormatBytes(totals.Deep),
-		i18n.T("wizard.level.deep.desc"))
+		i18n.T(LevelDescKey(LevelDeep)))
 	fmt.Fprintf(out, "  4) %s\n", i18n.T("wizard.menu.cancel"))
 	fmt.Fprintln(out)
 	fmt.Fprint(out, i18n.T("wizard.menu.prompt"))

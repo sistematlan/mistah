@@ -56,6 +56,8 @@ type Item struct {
 	Name string
 	// NameKey is an i18n catalog key like "caches.npm.name".
 	NameKey string
+	// NameArgs are optional format arguments passed to i18n.T(NameKey, NameArgs...).
+	NameArgs []any
 	// Tool or app of origin (e.g. "docker", "jetbrains"). Empty if N/A.
 	Tool string
 	// Path is the absolute filesystem path that would be removed.
@@ -81,7 +83,7 @@ type Item struct {
 // to Item.Name when no catalog entry exists.
 func (it Item) HumanName() string {
 	if it.NameKey != "" {
-		s := i18n.T(it.NameKey)
+		s := i18n.T(it.NameKey, it.NameArgs...)
 		// If T returns the key unchanged it means the catalog miss; fall through.
 		if s != it.NameKey {
 			return s
